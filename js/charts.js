@@ -12,7 +12,7 @@ export function sparkline(points, { w = 120, h = 40 } = {}) {
   const [lx, ly] = xy[xy.length - 1];
   const up = vs[vs.length - 1] >= vs[0];
   return `<svg class="spark ${up ? "up" : "down"}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-    <path d="${area}" class="spark-area"/><path d="${d}" class="spark-line"/><circle cx="${lx}" cy="${ly}" r="3" class="spark-dot"/></svg>`;
+    <path d="${area}" class="spark-area"/><path d="${d}" class="spark-line" pathLength="1"/><circle cx="${lx}" cy="${ly}" r="3" class="spark-dot"/></svg>`;
 }
 
 // Большой график с осями и точками
@@ -36,10 +36,10 @@ export function lineChart(points, { unit = "", w = 340, h = 220 } = {}) {
   const n = points.length - 1;
   const labels = points.map((p, i) => ((i % step === 0 && (n - i >= step || i === 0)) || i === n)
     ? `<text x="${X(i)}" y="${h - 6}" class="axis" text-anchor="${i === n && n ? "end" : i === 0 && n ? "start" : "middle"}">${new Date(p.t).toLocaleDateString("ru-RU", { day: "numeric", month: "short" }).replace(".", "")}</text>` : "").join("");
-  const dots = points.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" class="dot" data-pt="${i}"/>`).join("");
+  const dots = points.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" class="dot" data-pt="${i}" style="animation-delay:${200 + i * 700 / Math.max(1, points.length - 1)}ms"/>`).join("");
   return `<svg class="chart" viewBox="0 0 ${w} ${h}">
     <defs><linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-    ${grid.join("")}<path d="${area}" fill="url(#cg)" stroke="none"/><path d="${d}" class="line"/>${dots}${labels}
+    ${grid.join("")}<path d="${area}" fill="url(#cg)" stroke="none" class="area"/><path d="${d}" class="line" pathLength="1"/>${dots}${labels}
     <text x="${L}" y="${T - 2}" class="axis" text-anchor="start">${unit}</text></svg>`;
 }
 export { fmt };

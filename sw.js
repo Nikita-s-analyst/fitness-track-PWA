@@ -1,5 +1,5 @@
 // Офлайн-кэш оболочки приложения. При изменении файлов — поднять VERSION.
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = "tracker-" + VERSION;
 const SHELL = [
   "./",
@@ -11,6 +11,7 @@ const SHELL = [
   "js/seed.js",
   "js/charts.js",
   "vendor/dexie.mjs",
+  "vendor/idiomorph.mjs",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png"

@@ -1,8 +1,10 @@
 import * as D from "./db.js";
 import { seedIfEmpty, seedDemo } from "./seed.js";
 import { sparkline, lineChart, fmt } from "./charts.js";
+import { Idiomorph } from "../vendor/idiomorph.mjs";
 
-const APP_VERSION = "0.1.0";
+const APP_VERSION = "0.2.0";
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ================= утилиты ================= */
 const $ = s => document.querySelector(s);
@@ -44,12 +46,14 @@ const S = {
   anim: null
 };
 const top = () => S.stacks[S.tab][S.stacks[S.tab].length - 1];
-function push(screen) { S.stacks[S.tab].push(screen); S.anim = "push"; render(); scrollTo(0, 0); }
+function push(screen) { S.stacks[S.tab].push(screen); S.anim = "push"; return render(); }
 function pop() { if (S.stacks[S.tab].length > 1) { S.stacks[S.tab].pop(); S.anim = "pop"; render(); } }
 function resetTab(tab) { S.stacks[tab] = S.stacks[tab].slice(0, 1); }
 
 /* ================= рендер ================= */
-let renderSeq = 0;
+// Ключ экрана: если он не изменился — обновляем DOM точечно (morph), иначе — переход между экранами.
+const screenKey = () => S.workoutOpen ? "workout" : S.tab + ":" + S.stacks[S.tab].length + ":" + top().s;
+let lastKey = null, renderSeq = 0;
 async function render() {
   const seq = ++renderSeq;
   const active = await D.getActiveWorkout();
@@ -62,18 +66,54 @@ async function render() {
     html = await ({ home: viewHome, tplEdit: viewTplEdit, summary: viewSummary, charts: viewCharts, chartEx: viewChartEx, settings: viewSettings }[t.s])(t, active);
   }
   if (seq !== renderSeq) return; // устаревший рендер
-  const el = $("#screen");
-  el.innerHTML = html;
-  el.className = S.anim ? "anim-" + S.anim : "";
+  const el = $("#screen"), key = screenKey(), dir = S.anim;
   S.anim = null;
-  renderTabbar();
-  tick();
+  if (key === lastKey && !dir) {
+    Idiomorph.morph(el, html, { morphStyle: "innerHTML", ignoreActiveValue: true });
+    updateTabbar(); tick(); afterRender(false);
+    return;
+  }
+  lastKey = key;
+  const swap = () => {
+    el.innerHTML = html;
+    el.classList.toggle("enter", dir === "tab" || !dir);
+    if (dir !== "pop") scrollTo(0, 0);
+    updateTabbar(); tick(); afterRender(true);
+  };
+  if (document.startViewTransition && !REDUCED && dir) {
+    document.documentElement.dataset.dir = dir;
+    try { await document.startViewTransition(swap).finished; } catch {}
+    delete document.documentElement.dataset.dir;
+  } else swap();
 }
-function renderTabbar() {
-  const tb = $("#tabbar");
+// Анимации, которые запускаются после появления экрана
+function afterRender(fresh) {
+  document.querySelectorAll("[data-count]:not([data-counted])").forEach(countUp);
+  if (fresh && document.querySelector("[data-confetti]")) setTimeout(confetti, 350);
+}
+function countUp(el) {
+  el.dataset.counted = 1;
+  const to = +el.dataset.count, suffix = el.dataset.suffix || "", t0 = performance.now(), d = 900;
+  if (REDUCED) { el.textContent = fmt(to) + suffix; return; }
+  const step = now => {
+    const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 4);
+    el.textContent = (to >= 100 ? Math.round(to * e) : fmt(to * e)) + suffix;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const TABS = [["workouts", "Тренировки", ICON.dumbbell], ["charts", "Прогресс", ICON.chart], ["settings", "Ещё", ICON.gear]];
+function initTabbar() {
+  $("#tabbar").innerHTML = `<i class="pill"></i>` + TABS.map(([k, l, ic]) => `<button data-tab="${k}">${ic}<span>${l}</span></button>`).join("");
+}
+function updateTabbar() {
+  const tb = $("#tabbar"), i = TABS.findIndex(t => t[0] === S.tab);
   tb.classList.toggle("hidden", S.workoutOpen);
-  const tabs = [["workouts", "Тренировки", ICON.dumbbell], ["charts", "Прогресс", ICON.chart], ["settings", "Ещё", ICON.gear]];
-  tb.innerHTML = tabs.map(([k, l, ic]) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${ic}<span>${l}</span></button>`).join("");
+  if (+tb.style.getPropertyValue("--i") !== i && tb.style.getPropertyValue("--i") !== "") {
+    const pill = tb.querySelector(".pill"); pill.classList.remove("stretch"); void pill.offsetWidth; pill.classList.add("stretch");
+  }
+  tb.style.setProperty("--i", i);
+  tb.querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", k === i));
 }
 function header(title, { back, right = "", large = true } = {}) {
   return `<header class="hdr glass ${large ? "" : "compact"}">
@@ -97,7 +137,7 @@ async function viewHome(_, active) {
   if (!tpls.length) h += `<div class="card empty">Шаблонов пока нет</div>`;
   for (const t of tpls) {
     const names = t.exercises.map(x => exMap.get(x.exerciseId)?.name || "?");
-    h += `<div class="card tpl">
+    h += `<div class="card tpl" id="tpl-${t.id}">
       <div class="tpl-head"><div><div class="tpl-name">${esc(t.name)}</div>
         <div class="sub">${t.exercises.length} ${plural(t.exercises.length, "упражнение", "упражнения", "упражнений")}${t.lastAt ? " · последняя " + dshort(t.lastAt) : ""}</div></div>
         <button class="icon-btn" data-act="tpl-edit" data-id="${t.id}" aria-label="Изменить">${ICON.dots}</button></div>
@@ -120,7 +160,7 @@ async function viewTplEdit(t) {
   if (!d.exercises.length) h += `<div class="card empty">Добавь упражнения</div>`;
   d.exercises.forEach((x, i) => {
     const ex = exMap.get(x.exerciseId);
-    h += `<div class="card te">
+    h += `<div class="card te" id="te-${x.exerciseId}">
       <div class="te-head"><div class="te-name">${esc(ex?.name || "?")}<div class="sub">${esc(ex?.group || "")}${ex?.kind === "reps" ? " · свой вес" : ""}</div></div>
         <div class="te-act"><button class="icon-btn sm" data-act="te-up" data-i="${i}" ${i ? "" : "disabled"}>${ICON.up}</button>
         <button class="icon-btn sm" data-act="te-down" data-i="${i}" ${i < d.exercises.length - 1 ? "" : "disabled"}>${ICON.down}</button>
@@ -153,7 +193,7 @@ async function viewWorkout(wid) {
   for (const it of items) {
     const ex = it.exercise, reps = ex.kind === "reps";
     const prev = it.prev ? it.prev.sets : [];
-    h += `<section class="card ex" data-we="${it.id}">
+    h += `<section class="card ex" id="we-${it.id}" data-we="${it.id}">
       <div class="ex-head"><div><div class="ex-name">${esc(ex.name)}</div>
         <div class="sub">${it.sets.length} × ${it.repMin}–${it.repMax}${it.prev ? " · прошлый раз " + dshort(it.prev.workout.startedAt) : " · впервые"}</div></div>
         <button class="icon-btn" data-act="ex-menu" data-we="${it.id}" aria-label="Действия">${ICON.dots}</button></div>
@@ -163,7 +203,7 @@ async function viewWorkout(wid) {
       const p = prev[i] || null;
       const phW = p && p.weight != null ? fmt(p.weight) : (reps ? "" : "кг");
       const phR = p ? p.reps : it.repMax;
-      h += `<div class="set ${s.done ? "done" : ""}" data-set="${s.id}">
+      h += `<div class="set ${s.done ? "done" : ""}" id="set-${s.id}" data-set="${s.id}">
         <span class="n">${i + 1}</span>
         <button class="prev ${p ? "has" : ""}" data-act="use-prev" data-set="${s.id}" ${p ? "" : "disabled"}>${p ? esc(setTxt(p, ex)) : "—"}</button>
         ${reps ? "" : `<input inputmode="decimal" data-f="weight" data-set="${s.id}" value="${s.weight ?? ""}" placeholder="${phW}" data-ph="${p && p.weight != null ? p.weight : ""}">`}
@@ -188,9 +228,9 @@ async function viewSummary(t) {
     <div class="tpl-name">${esc(w.name)}</div><div class="sub">${dlong(w.startedAt)}</div>
     <div class="stats">
       <div><b>${dur(w.finishedAt - w.startedAt)}</b><span>время</span></div>
-      <div><b>${s.setCount}</b><span>${plural(s.setCount, "подход", "подхода", "подходов")}</span></div>
-      <div><b>${kg(s.tonnage)}</b><span>тоннаж</span></div></div></div>`;
-  if (s.prs.length) h += `<div class="card pr"><div class="eyebrow">Личные рекорды</div>${s.prs.map(n => `<div class="pr-row">⭐ ${esc(n)}</div>`).join("")}</div>`;
+      <div><b data-count="${s.setCount}">0</b><span>${plural(s.setCount, "подход", "подхода", "подходов")}</span></div>
+      <div><b data-count="${s.tonnage >= 1000 ? Math.round(s.tonnage / 100) / 10 : Math.round(s.tonnage)}" data-suffix="${s.tonnage >= 1000 ? " т" : " кг"}">0</b><span>тоннаж</span></div></div></div>`;
+  if (s.prs.length) h += `<div class="card pr" data-confetti><div class="eyebrow">Личные рекорды</div>${s.prs.map(n => `<div class="pr-row">⭐ ${esc(n)}</div>`).join("")}</div>`;
   h += `<button class="btn primary wide" data-act="summary-done">Готово</button></main>`;
   return h;
 }
@@ -214,7 +254,7 @@ async function viewCharts() {
       if (!pts.length) continue;
       const last = pts[pts.length - 1].v, first = pts[0].v, delta = last - first;
       const unit = ex.kind === "reps" ? "повт." : "кг";
-      h += `<button class="cx-row" data-act="chart-ex" data-t="${t.id}" data-ex="${x.exerciseId}">
+      h += `<button class="cx-row" id="cx-${t.id}-${x.exerciseId}" data-act="chart-ex" data-t="${t.id}" data-ex="${x.exerciseId}">
         <div class="cx-info"><div class="cx-name">${esc(ex.name)}</div>
           <div class="cx-val"><b>${fmt(last)}</b> ${unit} <span class="${delta > 0 ? "pos" : delta < 0 ? "neg" : ""}">${pts.length > 1 ? (delta > 0 ? "+" : "") + fmt(delta) : ""}</span></div></div>
         ${sparkline(pts)}<span class="chev">${ICON.chev}</span></button>`;
@@ -277,7 +317,34 @@ async function viewSettings() {
 /* ================= шторки ================= */
 let sheetResolve = null;
 function openSheet(html) { $("#sheet").innerHTML = html; $("#sheet-bg").classList.add("on"); }
-function closeSheet(val) { $("#sheet-bg").classList.remove("on"); const r = sheetResolve; sheetResolve = null; r && r(val); }
+function closeSheet(val) {
+  const sh = $("#sheet"); sh.style.transition = ""; sh.style.transform = "";
+  $("#sheet-bg").classList.remove("on"); setTimeout(() => sh.classList.remove("tall"), 300);
+  const r = sheetResolve; sheetResolve = null; r && r(val);
+}
+// Смахивание шторки вниз
+(() => {
+  let y0 = null, dy = 0, t0 = 0;
+  const sh = () => $("#sheet");
+  document.addEventListener("pointerdown", e => {
+    const s = e.target.closest("#sheet");
+    if (!s || s.scrollTop > 0 || e.target.closest("input, .chips, .pk-list")) return;
+    y0 = e.clientY; dy = 0; t0 = performance.now(); s.style.transition = "none";
+  });
+  document.addEventListener("pointermove", e => {
+    if (y0 == null) return;
+    dy = Math.max(0, e.clientY - y0);
+    sh().style.transform = `translateY(${dy < 0 ? 0 : dy}px)`;
+    $("#sheet-bg").style.setProperty("--dim", Math.max(0, 1 - dy / 400));
+  });
+  const end = () => {
+    if (y0 == null) return;
+    const v = dy / Math.max(1, performance.now() - t0);
+    y0 = null; sh().style.transition = ""; $("#sheet-bg").style.removeProperty("--dim");
+    if (dy > 110 || (v > 0.6 && dy > 30)) closeSheet(null); else sh().style.transform = "";
+  };
+  document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
+})();
 function confirmSheet(text, ok = "Да", danger = false) {
   return new Promise(res => {
     sheetResolve = res;
@@ -313,9 +380,43 @@ async function renderPicker() {
     <div class="pk-list">${list.map(e => `<button class="pk-item" data-act="pk-add" data-id="${e.id}"><span>${esc(e.name)}</span><span class="sub">${esc(e.group)}</span></button>`).join("") || `<div class="empty">Ничего не нашлось</div>`}</div>`;
 }
 async function pickerChoose(exerciseId) {
-  closeSheet(); $("#sheet").classList.remove("tall");
-  if (PK.mode === "workout") { await D.addExerciseToWorkout(S.activeWid, exerciseId); await render(); scrollTo(0, document.body.scrollHeight); }
+  closeSheet();
+  if (PK.mode === "workout") { await D.addExerciseToWorkout(S.activeWid, exerciseId); await render(); document.querySelector(".ex:last-of-type")?.scrollIntoView({ behavior: "smooth", block: "center" }); }
   else { const t = top(); if (!t.draft.exercises.some(x => x.exerciseId === exerciseId)) t.draft.exercises.push({ exerciseId, sets: 3, repMin: 8, repMax: 12 }); render(); }
+}
+
+/* ================= анимации ================= */
+function animateOut(el) {
+  if (!el || REDUCED) return Promise.resolve();
+  const h = el.offsetHeight;
+  return el.animate([
+    { opacity: 1, transform: "scale(1)", height: h + "px" },
+    { opacity: 0, transform: "scale(.96)", height: h + "px", offset: .5 },
+    { opacity: 0, transform: "scale(.96)", height: "0px", marginTop: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px" }
+  ], { duration: 320, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" }).finished.catch(() => {});
+}
+function confetti() {
+  if (REDUCED) return;
+  const c = document.createElement("canvas"), dpr = devicePixelRatio || 1;
+  c.className = "confetti"; c.width = innerWidth * dpr; c.height = innerHeight * dpr; document.body.appendChild(c);
+  const g = c.getContext("2d"); g.scale(dpr, dpr);
+  const colors = ["#6f9bff", "#34d399", "#ffd166", "#ff6b9a", "#a78bfa", "#ffffff"];
+  const P = Array.from({ length: 140 }, () => ({
+    x: innerWidth / 2 + (Math.random() - .5) * 80, y: innerHeight * .35,
+    vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * Math.PI,
+    vr: (Math.random() - .5) * .4, s: 5 + Math.random() * 6, c: colors[Math.random() * colors.length | 0]
+  }));
+  const t0 = performance.now();
+  (function frame(now) {
+    const k = (now - t0) / 2200;
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    for (const p of P) {
+      p.vy += .38; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      g.save(); g.globalAlpha = Math.max(0, 1 - k * k); g.translate(p.x, p.y); g.rotate(p.r);
+      g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore();
+    }
+    if (k < 1) requestAnimationFrame(frame); else c.remove();
+  })(t0);
 }
 
 /* ================= toast ================= */
@@ -323,11 +424,11 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.ad
 
 /* ================= события ================= */
 document.addEventListener("click", async e => {
-  if (e.target.id === "sheet-bg") { closeSheet(null); $("#sheet").classList.remove("tall"); return; }
+  if (e.target.id === "sheet-bg") { closeSheet(null); return; }
   const tab = e.target.closest("[data-tab]");
   if (tab) {
-    if (S.tab === tab.dataset.tab) resetTab(S.tab);
-    S.tab = tab.dataset.tab; render(); scrollTo(0, 0); return;
+    if (S.tab === tab.dataset.tab) { if (S.stacks[S.tab].length > 1) { resetTab(S.tab); S.anim = "pop"; render(); } return; }
+    S.tab = tab.dataset.tab; S.anim = "tab"; render(); return;
   }
   const el = e.target.closest("[data-act]");
   if (!el || el.disabled) return;
@@ -362,17 +463,17 @@ document.addEventListener("click", async e => {
     /* тренировка */
     case "start": startWorkout(id); break;
     case "start-free": startWorkout(null); break;
-    case "open-workout": S.workoutOpen = true; S.anim = "up"; render(); scrollTo(0, 0); break;
-    case "close-workout": S.workoutOpen = false; S.anim = "down"; await render(); scrollTo(0, 0); break;
+    case "open-workout": S.workoutOpen = true; S.anim = "up"; render(); break;
+    case "close-workout": S.workoutOpen = false; S.anim = "down"; render(); break;
     case "toggle-set": await toggleSet(+el.dataset.set); break;
     case "use-prev": await usePrev(+el.dataset.set); break;
     case "add-set": await D.addSet(S.activeWid, +el.dataset.ex); render(); break;
-    case "del-last-set": await D.deleteSet(+el.dataset.set); render(); break;
+    case "del-last-set": await animateOut(document.getElementById("set-" + el.dataset.set)); await D.deleteSet(+el.dataset.set); render(); break;
     case "ex-menu": {
       const weId = +el.dataset.we;
       const pick = await menuSheet("Упражнение", [["up", "Переместить выше"], ["down", "Переместить ниже"], ["rm", "Убрать из тренировки", "danger-btn"]]);
       if (pick === "up" || pick === "down") { await D.moveExercise(S.activeWid, weId, pick === "up" ? -1 : 1); render(); }
-      if (pick === "rm" && await confirmSheet("Убрать упражнение вместе с подходами?", "Убрать", true)) { await D.removeExerciseFromWorkout(weId); render(); }
+      if (pick === "rm" && await confirmSheet("Убрать упражнение вместе с подходами?", "Убрать", true)) { await animateOut(document.getElementById("we-" + weId)); await D.removeExerciseFromWorkout(weId); render(); }
       break;
     }
     case "finish": {
@@ -384,10 +485,10 @@ document.addEventListener("click", async e => {
       if (!await confirmSheet(left ? `Завершить тренировку? Неотмеченные подходы (${left}) не сохранятся.` : "Завершить тренировку?", "Завершить")) return;
       const wid = S.activeWid;
       await D.finishWorkout(wid);
-      S.workoutOpen = false; S.tab = "workouts"; resetTab("workouts"); push({ s: "summary", wid });
+      S.workoutOpen = false; S.tab = "workouts"; resetTab("workouts"); S.stacks.workouts.push({ s: "summary", wid }); S.anim = "down"; render();
       break;
     }
-    case "cancel-workout": if (await confirmSheet("Отменить тренировку? Все подходы будут удалены.", "Отменить тренировку", true)) { await D.deleteWorkout(S.activeWid); S.workoutOpen = false; render(); } break;
+    case "cancel-workout": if (await confirmSheet("Отменить тренировку? Все подходы будут удалены.", "Отменить тренировку", true)) { await D.deleteWorkout(S.activeWid); S.workoutOpen = false; S.anim = "down"; render(); } break;
     case "summary-done": resetTab("workouts"); S.anim = "pop"; render(); break;
     /* графики */
     case "metric": S.metric = el.dataset.v; ls.set("metric", S.metric); render(); break;
@@ -398,7 +499,7 @@ document.addEventListener("click", async e => {
     case "demo-del": if (await confirmSheet("Удалить все демо-тренировки?", "Удалить", true)) { const n = await D.deleteDemo(); toast(`Удалено: ${n}`); render(); } break;
     /* шторка */
     case "sheet-ok": closeSheet(true); break;
-    case "sheet-cancel": closeSheet(null); $("#sheet").classList.remove("tall"); break;
+    case "sheet-cancel": closeSheet(null); break;
     case "sheet-pick": closeSheet(el.dataset.v); break;
   }
 });
@@ -406,7 +507,7 @@ document.addEventListener("click", async e => {
 async function startWorkout(templateId) {
   if (S.activeWid) return toast("Сначала заверши текущую тренировку");
   await D.startWorkout(templateId);
-  S.workoutOpen = true; S.anim = "up"; await render(); scrollTo(0, 0);
+  S.workoutOpen = true; S.anim = "up"; await render();
   if (!templateId) openPicker("workout");
 }
 
@@ -490,6 +591,7 @@ setInterval(tick, 1000);
 /* ================= старт ================= */
 (async function init() {
   if (ls.get("blurCards", true)) document.body.classList.add("blur-cards");
+  initTabbar();
   try {
     const fresh = await seedIfEmpty();
     if (fresh) await seedDemo();

@@ -257,9 +257,13 @@ export async function exportAll() {
   for (const t of TABLES) data[t] = await db[t].toArray();
   return data;
 }
-export async function importAll(data) {
+export function validateBackup(data) {
   if (!data || data.app !== "fitness-track-pwa" || !TABLES.every(t => Array.isArray(data[t])))
     throw new Error("Это не файл бэкапа трекера");
+  if (data.version > EXPORT_VERSION) throw new Error("Бэкап из более новой версии приложения");
+}
+export async function importAll(data) {
+  validateBackup(data);
   await db.transaction("rw", TABLES.map(t => db[t]), async () => {
     for (const t of TABLES) { await db[t].clear(); await db[t].bulkAdd(data[t]); }
   });

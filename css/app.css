@@ -253,17 +253,19 @@ input::placeholder { color: var(--text-3); }
 :root { --spring-soft: var(--ease); }
 
 /* ---------- переходы между экранами (View Transitions) ---------- */
+/* во время перехода тапы проходят к реальным элементам, а не «съедаются» анимацией */
+::view-transition { pointer-events: none; }
 #screen { view-transition-name: screen; }
 #tabbar { view-transition-name: tabbar; }
-::view-transition-group(screen) { animation-duration: .5s; }
-::view-transition-old(screen), ::view-transition-new(screen) { animation-duration: .5s; animation-timing-function: var(--ease); mix-blend-mode: normal; }
-html[data-dir="push"]::view-transition-old(screen) { animation-name: vtOutL; animation-duration: .3s; }
+::view-transition-group(screen) { animation-duration: .38s; }
+::view-transition-old(screen), ::view-transition-new(screen) { animation-duration: .38s; animation-timing-function: var(--ease); mix-blend-mode: normal; }
+html[data-dir="push"]::view-transition-old(screen) { animation-name: vtOutL; animation-duration: .22s; }
 html[data-dir="push"]::view-transition-new(screen) { animation-name: vtInR; }
-html[data-dir="pop"]::view-transition-old(screen) { animation-name: vtOutR; animation-duration: .3s; }
+html[data-dir="pop"]::view-transition-old(screen) { animation-name: vtOutR; animation-duration: .22s; }
 html[data-dir="pop"]::view-transition-new(screen) { animation-name: vtInL; }
-html[data-dir="up"]::view-transition-old(screen) { animation-name: vtScaleBack; animation-duration: .3s; }
-html[data-dir="up"]::view-transition-new(screen) { animation-name: vtInUp; animation-timing-function: var(--spring-soft); animation-duration: .6s; }
-html[data-dir="down"]::view-transition-old(screen) { animation-name: vtOutDown; animation-duration: .3s; }
+html[data-dir="up"]::view-transition-old(screen) { animation-name: vtScaleBack; animation-duration: .22s; }
+html[data-dir="up"]::view-transition-new(screen) { animation-name: vtInUp; animation-timing-function: var(--spring-soft); animation-duration: .45s; }
+html[data-dir="down"]::view-transition-old(screen) { animation-name: vtOutDown; animation-duration: .22s; }
 html[data-dir="down"]::view-transition-new(screen) { animation-name: vtScaleFwd; }
 html[data-dir="tab"]::view-transition-old(screen) { animation: vtFadeOut .2s ease both; }
 html[data-dir="tab"]::view-transition-new(screen) { animation: vtFadeIn .3s ease both; }

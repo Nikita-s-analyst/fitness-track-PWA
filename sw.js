@@ -1,5 +1,5 @@
 // Офлайн-кэш оболочки приложения. При изменении файлов — поднять VERSION.
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = "tracker-" + VERSION;
 const SHELL = [
   "./",

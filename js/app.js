@@ -3,7 +3,7 @@ import { seedIfEmpty, seedDemo } from "./seed.js";
 import { sparkline, lineChart, fmt } from "./charts.js";
 import { Idiomorph } from "../vendor/idiomorph.mjs";
 
-const APP_VERSION = "0.2.0";
+const APP_VERSION = "0.2.1";
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ================= утилиты ================= */
@@ -82,8 +82,14 @@ async function render() {
   };
   if (document.startViewTransition && !REDUCED && dir) {
     document.documentElement.dataset.dir = dir;
-    try { await document.startViewTransition(swap).finished; } catch {}
-    delete document.documentElement.dataset.dir;
+    const vt = document.startViewTransition(swap);
+    // тап во время анимации — сразу завершаем её, чтобы интерфейс не «съедал» касания
+    const skip = () => vt.skipTransition();
+    addEventListener("pointerdown", skip, { once: true, capture: true });
+    vt.finished.finally(() => removeEventListener("pointerdown", skip, { capture: true }));
+    vt.finished.catch(() => {}).then(() => { if (document.documentElement.dataset.dir === dir) delete document.documentElement.dataset.dir; });
+    // не ждём конца анимации: следующий шаг (например, шторка) может начаться поверх неё
+    try { await vt.updateCallbackDone; } catch {}
   } else swap();
 }
 // Анимации, которые запускаются после появления экрана
@@ -522,6 +528,7 @@ async function toggleSet(setId) {
   if (s.reps == null) patch.reps = num(rIn?.dataset.ph);
   if (wIn && s.weight == null) patch.weight = num(wIn.dataset.ph);
   if (!(patch.reps ?? s.reps)) return toast("Введи количество повторов");
+  if (wIn && (patch.weight ?? s.weight) == null) return toast("Введи вес (для работы без веса — 0)");
   await D.updateSet(setId, patch);
   render();
 }
@@ -534,9 +541,9 @@ async function usePrev(setId) {
   await D.updateSet(setId, patch); render();
 }
 
-// Ввод в подходах: сохраняем с задержкой, без перерисовки
-const pending = new Map();
-let flushT = null;
+// Ввод в подходах: пишем в базу сразу (по очереди), без перерисовки
+let writeChain = Promise.resolve();
+const queueSet = (id, patch) => (writeChain = writeChain.then(() => D.updateSet(id, patch)).catch(console.error));
 document.addEventListener("input", e => {
   const el = e.target;
   if (el.id === "pk-q") { PK.q = el.value; renderPicker(); return; }
@@ -544,24 +551,22 @@ document.addEventListener("input", e => {
   if (el.id === "tpl-name") { top().draft.name = el.value; return; }
   if (el.dataset.f && el.dataset.set) {
     let v = num(el.value);
+    if (v != null && v < 0) { el.value = ""; v = null; toast("Отрицательные значения не принимаются"); }
     if (el.dataset.f === "reps" && v != null) v = Math.round(v);
-    const id = +el.dataset.set;
-    pending.set(id, { ...(pending.get(id) || {}), [el.dataset.f]: v });
-    clearTimeout(flushT); flushT = setTimeout(flushInputs, 400);
+    queueSet(+el.dataset.set, { [el.dataset.f]: v });
   }
 });
-async function flushInputs() {
-  clearTimeout(flushT);
-  const items = [...pending.entries()]; pending.clear();
-  for (const [id, patch] of items) await D.updateSet(id, patch);
-}
+const flushInputs = () => writeChain;
 document.addEventListener("change", async e => {
   if (e.target.id === "blur-cards") { document.body.classList.toggle("blur-cards", e.target.checked); ls.set("blurCards", e.target.checked); }
   if (e.target.id === "import-file") {
     const f = e.target.files[0]; if (!f) return;
     try {
-      const data = JSON.parse(await f.text());
-      if (!await confirmSheet("Импорт заменит все текущие данные. Продолжить?", "Заменить", true)) return;
+      let data;
+      try { data = JSON.parse(await f.text()); } catch { throw new Error("Файл не читается как JSON"); }
+      D.validateBackup(data);
+      const n = data.workouts.filter(w => w.finishedAt).length;
+      if (!await confirmSheet(`Импорт заменит все текущие данные (в файле тренировок: ${n}). Продолжить?`, "Заменить", true)) { e.target.value = ""; return; }
       await D.importAll(data); toast("Данные восстановлены"); resetTab("workouts"); resetTab("charts"); render();
     } catch (err) { toast(err.message || "Не удалось прочитать файл"); }
     e.target.value = "";
@@ -600,5 +605,5 @@ setInterval(tick, 1000);
   const active = await D.getActiveWorkout();
   if (active) S.workoutOpen = true;
   await render();
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

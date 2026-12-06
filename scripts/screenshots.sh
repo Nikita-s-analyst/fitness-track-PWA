@@ -28,5 +28,9 @@ shoot 3-history -screen history
 shoot 4-workout -screen workout
 shoot 5-editor -screen editor
 shoot 6-summary -screen summary
-shoot 7-settings -screen settings
+shoot 7-profile -screen profile
+shoot 8-weight -screen metric
+shoot 9-bodyfat -screen bodyfat
+shoot 10-measure -screen measure
+shoot 11-settings -screen settings
 ls -la shots

@@ -4,7 +4,7 @@ import SwiftData
 /// Параметры запуска для автоматических скриншотов в CI:
 ///   -uitest        — данные только в памяти
 ///   -demo          — загрузить демо-историю
-///   -screen X      — home | detail | history | workout | editor | settings | summary | program
+///   -screen X      — home | detail | history | workout | editor | summary | profile | metric | bodyfat | measure | settings
 enum LaunchArgs {
     static let args = ProcessInfo.processInfo.arguments
     static var isUITest: Bool { args.contains("-uitest") }
@@ -56,9 +56,12 @@ struct RootView: View {
             HomeView(openWorkout: { showWorkout = true })
                 .tabItem { Label("Тренировки", systemImage: "dumbbell.fill") }
                 .tag(0)
+            ProfileView()
+                .tabItem { Label("Профиль", systemImage: "person.crop.circle.fill") }
+                .tag(1)
             SettingsView()
                 .tabItem { Label("Ещё", systemImage: "gearshape.fill") }
-                .tag(1)
+                .tag(2)
         }
         .activeWorkoutAccessory(active.first, open: { showWorkout = true })
         .fullScreenCover(isPresented: $showWorkout, onDismiss: applyPendingEnd) {
@@ -88,7 +91,8 @@ struct RootView: View {
 
     private func applyLaunchScreen() {
         switch LaunchArgs.screen {
-        case "settings": tab = 1
+        case "profile", "metric", "bodyfat", "measure": tab = 1
+        case "settings": tab = 2
         case "workout":
             let t = (try? ctx.fetch(FetchDescriptor<WorkoutTemplate>(sortBy: [SortDescriptor(\.position)])))?.first
             let w = WorkoutService.start(template: t, period: .heavy, in: ctx, at: .now.addingTimeInterval(-23 * 60 - 14))

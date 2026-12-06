@@ -16,7 +16,9 @@ struct BackupFile: Codable {
     var workouts: [BWorkout] = []
     var workoutExercises: [BWorkoutExercise] = []
     var sets: [BSet] = []
+    var body: [BBody]? = []
 }
+struct BBody: Codable { var date: Double; var metric: String; var value: Double; var demo: Bool? }
 struct BExercise: Codable { var id: Int; var name: String; var group: String; var kind: String }
 struct BTemplate: Codable { var id: Int; var name: String; var position: Int }
 /// v1 (веб-версия): один диапазон repMin/repMax. v2: свой диапазон на каждый период.
@@ -92,6 +94,9 @@ enum Backup {
                 }
             }
         }
+        f.body = try ctx.fetch(FetchDescriptor<BodyEntry>()).sorted { $0.date < $1.date }.map {
+            BBody(date: $0.date.timeIntervalSince1970 * ms, metric: $0.metricRaw, value: $0.value, demo: $0.isDemo ? true : nil)
+        }
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try enc.encode(f)
@@ -112,6 +117,7 @@ enum Backup {
         for t in try ctx.fetch(FetchDescriptor<WorkoutTemplate>()) { ctx.delete(t) }
         try ctx.save()
         for e in try ctx.fetch(FetchDescriptor<Exercise>()) { ctx.delete(e) }
+        for b in try ctx.fetch(FetchDescriptor<BodyEntry>()) { ctx.delete(b) }
         try ctx.save()
 
         var ex: [Int: Exercise] = [:]
@@ -154,6 +160,11 @@ enum Backup {
             let s = WorkoutSet(index: b.index, weight: b.weight, reps: b.reps, done: b.done)
             ctx.insert(s)
             s.item = item
+        }
+        for b in f.body ?? [] where BodyMetric(rawValue: b.metric) != nil {
+            let e = BodyEntry(date: Date(timeIntervalSince1970: b.date / ms), metric: BodyMetric(rawValue: b.metric)!, value: b.value)
+            ctx.insert(e)
+            e.isDemo = b.demo ?? false
         }
         try ctx.save()
     }

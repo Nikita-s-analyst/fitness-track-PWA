@@ -188,5 +188,5 @@ func e1rm(_ weight: Double?, _ reps: Int?) -> Double {
 
 let allModelTypes: [any PersistentModel.Type] = [
     Exercise.self, WorkoutTemplate.self, TemplateExercise.self,
-    Workout.self, WorkoutExercise.self, WorkoutSet.self
+    Workout.self, WorkoutExercise.self, WorkoutSet.self, BodyEntry.self
 ]

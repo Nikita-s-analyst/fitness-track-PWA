@@ -82,13 +82,16 @@ enum Seed {
 
     static func hasDemo(_ ctx: ModelContext) -> Bool {
         let d = FetchDescriptor<Workout>(predicate: #Predicate { $0.isDemo == true })
-        return ((try? ctx.fetchCount(d)) ?? 0) > 0
+        let b = FetchDescriptor<BodyEntry>(predicate: #Predicate { $0.isDemo == true })
+        return ((try? ctx.fetchCount(d)) ?? 0) + ((try? ctx.fetchCount(b)) ?? 0) > 0
     }
 
     static func deleteDemo(_ ctx: ModelContext) -> Int {
         let d = FetchDescriptor<Workout>(predicate: #Predicate { $0.isDemo == true })
         let list = (try? ctx.fetch(d)) ?? []
         for w in list { ctx.delete(w) }
+        let b = FetchDescriptor<BodyEntry>(predicate: #Predicate { $0.isDemo == true })
+        for e in (try? ctx.fetch(b)) ?? [] { ctx.delete(e) }
         WorkoutService.save(ctx)
         return list.count
     }
@@ -142,7 +145,32 @@ enum Seed {
                 state[key] = st
             }
         }
+        addDemoBody(ctx, from: start, days: days, rng: &rng)
         WorkoutService.save(ctx)
+    }
+
+    /// Демо-замеры: вес через день с медленным снижением, обхваты раз в 2 недели
+    static func addDemoBody(_ ctx: ModelContext, from start: Date, days: Int, rng: inout SeededRandom) {
+        func add(_ d: Date, _ m: BodyMetric, _ v: Double) {
+            let e = BodyEntry(date: d, metric: m, value: (v * 10).rounded() / 10)
+            ctx.insert(e)
+            e.isDemo = true
+        }
+        add(start, .height, 188)
+        for d in stride(from: 0, to: days, by: 2) {
+            let day = start.addingTimeInterval(Double(d) * 86400 + 8 * 3600)
+            add(day, .weight, 81.2 - Double(d) * 0.025 + (rng.double() - 0.5) * 0.9)
+        }
+        let base: [BodyMetric: (Double, Double)] = [   // старт, изменение за весь период
+            .waist: (84, -2.5), .neck: (38.5, 0), .chest: (101, 0.5), .shoulders: (118, 1.0),
+            .bicepsL: (36.0, 0.6), .bicepsR: (36.5, 0.7), .forearm: (30, 0.3), .hips: (98, -1.0),
+            .thighL: (57, 0.2), .thighR: (57.5, 0.2), .calf: (38, 0)
+        ]
+        for d in stride(from: 0, to: days, by: 14) {
+            let day = start.addingTimeInterval(Double(d) * 86400 + 8 * 3600 + 600)
+            let k = Double(d) / Double(days)
+            for (m, (s, delta)) in base { add(day, m, s + delta * k + (rng.double() - 0.5) * 0.4) }
+        }
     }
 }
 

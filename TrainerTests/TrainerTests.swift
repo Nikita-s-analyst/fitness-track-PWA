@@ -371,6 +371,67 @@ final class TrainerTests: XCTestCase {
         _ = try plan(json)
     }
 
+    // MARK: профиль
+
+    func testBMIAndLevels() throws {
+        XCTAssertEqual(try XCTUnwrap(BodyCalc.bmi(weight: 80, heightCm: 188)), 22.63, accuracy: 0.01)
+        XCTAssertEqual(BodyCalc.bmiLevel(22.6).text, "норма")
+        XCTAssertEqual(BodyCalc.bmiLevel(27).text, "избыточный вес")
+        XCTAssertEqual(BodyCalc.bmiLevel(31).text, "ожирение I ст.")
+        XCTAssertEqual(BodyCalc.bmiLevel(17).text, "недостаток веса")
+        XCTAssertNil(BodyCalc.bmi(weight: 80, heightCm: 0))
+        XCTAssertEqual(try XCTUnwrap(BodyCalc.waistToHeight(waist: 84, heightCm: 188)), 0.4468, accuracy: 0.001)
+        XCTAssertEqual(BodyCalc.whtrLevel(0.45).text, "норма")
+        XCTAssertEqual(BodyCalc.whtrLevel(0.55).text, "повышенный риск")
+    }
+
+    func testNavyBodyFat() throws {
+        // 495 / (1.0324 − 0.19077·log10(82−38) + 0.15456·log10(188)) − 450 ≈ 12.46
+        XCTAssertEqual(try XCTUnwrap(BodyCalc.navyBodyFat(heightCm: 188, waist: 82, neck: 38)), 12.46, accuracy: 0.05)
+        XCTAssertNil(BodyCalc.navyBodyFat(heightCm: 188, waist: 38, neck: 40), "талия меньше шеи — не считается")
+    }
+
+    func testBodySaveValidationAndHistory() throws {
+        XCTAssertNotNil(BodyCalc.save([.weight: 800], date: .now, in: ctx), "опечатка ловится")
+        XCTAssertNotNil(BodyCalc.save([:], date: .now, in: ctx))
+        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<BodyEntry>()), 0)
+        let d0 = Date.now.addingTimeInterval(-20 * 86400), d1 = Date.now.addingTimeInterval(-10 * 86400), d2 = Date.now
+        XCTAssertNil(BodyCalc.save([.height: 188, .weight: 82, .waist: 86, .neck: 38], date: d0, in: ctx))
+        XCTAssertNil(BodyCalc.save([.weight: 81, .waist: 85], date: d1, in: ctx))
+        XCTAssertNil(BodyCalc.save([.weight: 80], date: d2, in: ctx))
+        let all = try ctx.fetch(FetchDescriptor<BodyEntry>())
+        XCTAssertEqual(BodyCalc.latest(all, .weight), 80)
+        XCTAssertEqual(BodyCalc.points(all, .weight).map(\.value), [82, 81, 80])
+        XCTAssertEqual(BodyCalc.derived(all, .bmi).count, 3)
+        XCTAssertEqual(BodyCalc.derived(all, .waistToHeight).map { ($0.value * 1000).rounded() / 1000 }, [0.457, 0.452])
+        let bf = BodyCalc.derived(all, .bodyFat)
+        XCTAssertEqual(bf.count, 2, "шея с первого замера используется и для второго")
+        XCTAssertGreaterThan(bf[0].value, bf[1].value, "талия уменьшилась — % жира тоже")
+    }
+
+    func testRollingAverage() {
+        let base = Date(timeIntervalSince1970: 1_000_000)
+        let pts = [80.0, 82, 81, 90].enumerated().map { BodyPoint(date: base.addingTimeInterval(Double($0.offset) * 3 * 86400), value: $0.element) }
+        let avg = BodyCalc.rollingAverage(pts).map(\.value)
+        XCTAssertEqual(avg[0], 80)
+        XCTAssertEqual(avg[1], 81)          // 80, 82
+        XCTAssertEqual(avg[2], 81.5)        // день 6: окно (−1; 6] → 82, 81
+        XCTAssertEqual(avg[3], 85.5)        // день 9: 81, 90
+    }
+
+    func testBodyInBackupAndDemo() throws {
+        Seed.addDemo(ctx)
+        BodyCalc.save([.weight: 79], date: .now, in: ctx)
+        let total = try ctx.fetchCount(FetchDescriptor<BodyEntry>())
+        XCTAssertGreaterThan(total, 30)
+        try Backup.restore(try Backup.decode(try Backup.export(ctx)), into: ctx)
+        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<BodyEntry>()), total)
+        _ = Seed.deleteDemo(ctx)
+        let left = try ctx.fetch(FetchDescriptor<BodyEntry>())
+        XCTAssertEqual(left.map(\.value), [79], "демо-замеры удалены, мой остался")
+        XCTAssertFalse(Seed.hasDemo(ctx))
+    }
+
     func testNumberParsing() {
         XCTAssertEqual(SetRow.parse("27,5"), 27.5)
         XCTAssertEqual(SetRow.parse("30"), 30)

@@ -74,7 +74,12 @@ final class HistoryUITests: XCTestCase {
         let app = launch("edit")
         let del = app.buttons["deleteWorkout"].firstMatch
         XCTAssertTrue(app.buttons["Лёгкая"].waitForExistence(timeout: 10))
-        for _ in 0..<10 where !(del.exists && del.isHittable) { app.swipeUp() }
+        // кнопка в самом низу списка: листаем, пока её рамка не окажется на экране
+        let screen = app.windows.firstMatch.frame
+        for _ in 0..<12 {
+            if del.exists, !del.frame.isEmpty, screen.contains(del.frame) { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(del.waitForExistence(timeout: 5))
         del.tap()
         confirm(app)

@@ -36,4 +36,6 @@ shoot 11-settings -screen settings
 shoot 12-search -screen search
 shoot 13-replace -screen replace
 shoot 14-change -screen change
+shoot 15-history -screen history
+shoot 16-edit -screen edit
 ls -la shots

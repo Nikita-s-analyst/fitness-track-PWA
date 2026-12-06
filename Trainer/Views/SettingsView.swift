@@ -16,6 +16,9 @@ struct SettingsView: View {
     @State private var pendingImport: BackupFile?
     @State private var confirmDemoDelete = false
     @State private var toast: String?
+    @State private var path: [HistoryRoute] = []
+    @AppStorage(Persistence.manualBackupKey) private var lastBackupTS: Double = 0
+    private let expiry = Signing.expirationDate()
 
     private var hasDemo: Bool { finished.contains { $0.isDemo } }
     private var version: String {
@@ -25,8 +28,14 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
+                Section {
+                    NavigationLink(value: HistoryRoute.list) {
+                        Label("История тренировок", systemImage: "clock.arrow.circlepath")
+                    }
+                } footer: { Text("Удалить или поправить прошлые тренировки, сменить у них период.") }
+
                 Section {
                     Button { importMode = .program; showImporter = true } label: {
                         Label("Импорт программы (JSON)", systemImage: "doc.badge.plus")
@@ -37,11 +46,13 @@ struct SettingsView: View {
                 } header: { Text("Программа") } footer: { Text("Обновляет и добавляет шаблоны и упражнения по названию. История тренировок не трогается, ничего не удаляется.") }
 
                 Section {
+                    LabeledContent("Последний бэкап", value: lastBackupTS > 0
+                                   ? Fmt.longDay(Date(timeIntervalSince1970: lastBackupTS)) : "ни разу")
                     LabeledContent("Тренировок", value: "\(finished.count)")
                     LabeledContent("Подходов", value: "\(sets.count)")
                     Button { export() } label: { Label("Сделать бэкап (JSON)", systemImage: "square.and.arrow.up") }
                     Button { importMode = .backup; showImporter = true } label: { Label("Восстановить из бэкапа", systemImage: "square.and.arrow.down") }
-                } header: { Text("Бэкап") } footer: { Text("Бэкап — все данные в одном файле. Восстановление из бэкапа полностью заменяет текущие данные.") }
+                } header: { Text("Бэкап") } footer: { Text("Сохраняй бэкап в iCloud Drive или на комп — данные хранятся только на телефоне. Восстановление полностью заменяет текущие данные.\n\nАвтокопии: раз в день приложение само сохраняет бэкап в «Файлы» → На iPhone → Трекер → Бэкапы (7 последних). Там же копии базы перед каждым обновлением. От потери телефона они не спасают.") }
 
                 Section {
                     if hasDemo {
@@ -55,15 +66,32 @@ struct SettingsView: View {
                 } header: { Text("Демо-данные") } footer: { Text("Демо-история нужна, чтобы посмотреть графики. Твои тренировки она не затрагивает.") }
 
                 Section {
+                    if let e = expiry {
+                        let d = Signing.daysLeft(until: e)
+                        LabeledContent("Подпись действует до", value: Fmt.longDay(e))
+                        LabeledContent("Осталось", value: d > 0 ? "\(d) \(Fmt.plural(d, "день", "дня", "дней"))" : "сегодня последний день")
+                            .foregroundStyle(d <= 1 ? Color.orange : Color.primary)
+                    } else {
+                        LabeledContent("Подпись", value: "срок неизвестен")
+                    }
                     LabeledContent("Версия", value: version)
+                } footer: {
+                    Text("Накануне истечения подписи в 19:00 придёт напоминание переподписать приложение через Sideloadly.")
                 }
             }
             .scrollContentBackground(.hidden)
             .background { AppBackground() }
             .navigationTitle("Ещё")
+            .navigationDestination(for: HistoryRoute.self) { r in
+                switch r {
+                case .list: HistoryView()
+                case .workout(let id): WorkoutEditView(id: id)
+                }
+            }
+            .onAppear(perform: applyLaunchScreen)
             .fileExporter(isPresented: $showExporter, document: exportDoc, contentType: .json,
                           defaultFilename: "fitness-backup-\(Date.now.formatted(.iso8601.year().month().day()))") { result in
-                if case .success = result { toast = "Бэкап сохранён" }
+                if case .success = result { Persistence.markManualBackup(); toast = "Бэкап сохранён" }
             }
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
                 switch result {
@@ -87,6 +115,16 @@ struct SettingsView: View {
                 ProgramImportSheet(check: box.check) { toast = "Программа загружена" }
             }
             .overlay(alignment: .top) { ToastView(text: $toast) }
+        }
+    }
+
+    private func applyLaunchScreen() {
+        guard path.isEmpty else { return }
+        switch LaunchArgs.screen {
+        case "history": path = [.list]
+        case "edit":
+            if let w = finished.max(by: { $0.startedAt < $1.startedAt }) { path = [.list, .workout(w.persistentModelID)] }
+        default: break
         }
     }
 

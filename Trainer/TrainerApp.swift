@@ -21,10 +21,10 @@ struct TrainerApp: App {
 
     @MainActor
     init() {
-        let schema = Schema(allModelTypes)
-        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: LaunchArgs.isUITest)
+        // копия базы ДО того, как её откроет новая сборка
+        if !LaunchArgs.isUITest { Persistence.copyStoreIfBuildChanged() }
         do {
-            container = try ModelContainer(for: schema, configurations: [config])
+            container = try Persistence.makeContainer(inMemory: LaunchArgs.isUITest)
         } catch {
             fatalError("Не удалось открыть базу: \(error)")
         }
@@ -32,6 +32,11 @@ struct TrainerApp: App {
         Seed.seedIfNeeded(ctx)
         Catalog.sync(ctx, force: LaunchArgs.isUITest)
         if LaunchArgs.demo && !Seed.hasDemo(ctx) { Seed.addDemo(ctx) }
+        if !LaunchArgs.isUITest {
+            try? FileManager.default.createDirectory(at: Persistence.backupsDir, withIntermediateDirectories: true)
+            Persistence.autoBackupIfNeeded(ctx)
+            Signing.scheduleReminder()
+        }
     }
 
     var body: some Scene {
@@ -46,6 +51,7 @@ struct TrainerApp: App {
 
 struct RootView: View {
     @Environment(\.modelContext) private var ctx
+    @Environment(\.scenePhase) private var scenePhase
     @Query(filter: #Predicate<Workout> { $0.finishedAt == nil }) private var active: [Workout]
     @State private var tab = 0
     @State private var showWorkout = false
@@ -76,6 +82,9 @@ struct RootView: View {
         }
         .sheet(item: $summary, onDismiss: { change = nil }) { w in SummaryView(workout: w, change: change) }
         .onAppear(perform: applyLaunchScreen)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active && !LaunchArgs.isUITest { Persistence.autoBackupIfNeeded(ctx) }
+        }
     }
 
     private func applyPendingEnd() {
@@ -95,7 +104,7 @@ struct RootView: View {
     private func applyLaunchScreen() {
         switch LaunchArgs.screen {
         case "profile", "metric", "bodyfat", "measure": tab = 1
-        case "settings": tab = 2
+        case "settings", "history", "edit": tab = 2
         case "change":
             let t = (try? ctx.fetch(FetchDescriptor<WorkoutTemplate>(sortBy: [SortDescriptor(\.position)])))?.first
             let w = WorkoutService.start(template: t, period: .medium, in: ctx, at: .now.addingTimeInterval(-65 * 60))

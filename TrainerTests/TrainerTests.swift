@@ -556,6 +556,124 @@ final class TrainerTests: XCTestCase {
         XCTAssertNil(WorkoutService.templateChange(for: w))
     }
 
+    // MARK: защита данных
+
+    private func tempDir() throws -> URL {
+        let u = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
+        return u
+    }
+    private func freshDefaults() -> UserDefaults { UserDefaults(suiteName: "t-\(UUID().uuidString)")! }
+
+    func testVersionedContainerOpens() throws {
+        let c = try Persistence.makeContainer(inMemory: true)
+        Seed.seedIfNeeded(c.mainContext)
+        XCTAssertEqual(try c.mainContext.fetchCount(FetchDescriptor<WorkoutTemplate>()), 3)
+        XCTAssertEqual(SchemaV1.versionIdentifier, Schema.Version(1, 0, 0))
+    }
+
+    func testSignatureExpiryParsing() throws {
+        let plist = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0"><dict><key>ExpirationDate</key><date>2026-12-13T10:30:00Z</date><key>Name</key><string>x</string></dict></plist>
+        """
+        var data = Data([0x30, 0x82, 0x01, 0x02, 0xFF, 0x00])      // мусор CMS до plist
+        data.append(Data(plist.utf8))
+        data.append(Data([0xA0, 0x00, 0x31]))                      // и после
+        let d = try XCTUnwrap(Signing.expirationDate(fromProvision: data))
+        XCTAssertEqual(d, ISO8601DateFormatter().date(from: "2026-12-13T10:30:00Z"))
+        XCTAssertNil(Signing.expirationDate(fromProvision: Data("garbage".utf8)))
+        XCTAssertNil(Signing.expirationDate(bundle: Bundle(for: Self.self)), "в тестах профиля нет")
+    }
+
+    func testSignatureReminderDates() throws {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Moscow")!
+        let f = { (s: String) in ISO8601DateFormatter().date(from: s)! }
+        let expiry = f("2026-12-13T07:30:00Z")                       // 13 дек, 10:30 МСК
+        let r = try XCTUnwrap(Signing.reminderDate(for: expiry, now: f("2026-12-06T12:00:00Z"), calendar: cal))
+        XCTAssertEqual(r, f("2026-12-12T16:00:00Z"), "накануне в 19:00 МСК")
+        XCTAssertNil(Signing.reminderDate(for: expiry, now: f("2026-12-12T17:00:00Z"), calendar: cal), "время прошло — не планируем")
+        XCTAssertEqual(Signing.daysLeft(until: expiry, now: f("2026-12-06T12:00:00Z"), calendar: cal), 7)
+        XCTAssertEqual(Signing.daysLeft(until: expiry, now: f("2026-12-13T05:00:00Z"), calendar: cal), 0)
+    }
+
+    func testBackupReminderRule() {
+        let now = Date.now
+        XCTAssertFalse(Persistence.shouldRemindBackup(hasOwnData: false, lastBackup: nil, now: now), "нечего терять — молчим")
+        XCTAssertTrue(Persistence.shouldRemindBackup(hasOwnData: true, lastBackup: nil, now: now))
+        XCTAssertFalse(Persistence.shouldRemindBackup(hasOwnData: true, lastBackup: now.addingTimeInterval(-6 * 86400), now: now))
+        XCTAssertTrue(Persistence.shouldRemindBackup(hasOwnData: true, lastBackup: now.addingTimeInterval(-7 * 86400), now: now))
+        let d = freshDefaults()
+        XCTAssertNil(Persistence.lastManualBackup(d))
+        Persistence.markManualBackup(d, now: now)
+        XCTAssertEqual(Persistence.lastManualBackup(d)?.timeIntervalSince1970 ?? 0, now.timeIntervalSince1970, accuracy: 0.001)
+    }
+
+    func testAutoBackupDailyOnlyWithOwnDataKeepsSeven() throws {
+        let dir = try tempDir(), d = freshDefaults()
+        Seed.addDemo(ctx)
+        XCTAssertNil(Persistence.autoBackupIfNeeded(ctx, dir: dir, defaults: d), "одни демо — не сохраняем")
+        done(try templates()[0], .light, daysAgo: 0.2, weight: 20, reps: 10)
+        let base = Date(timeIntervalSince1970: 1_800_000_000)
+        let first = try XCTUnwrap(Persistence.autoBackupIfNeeded(ctx, dir: dir, defaults: d, now: base))
+        XCTAssertNotNil(try? Backup.decode(Data(contentsOf: first)), "это валидный бэкап")
+        XCTAssertNil(Persistence.autoBackupIfNeeded(ctx, dir: dir, defaults: d, now: base.addingTimeInterval(3600)), "не чаще раза в день")
+        for k in 1...9 { Persistence.autoBackupIfNeeded(ctx, dir: dir, defaults: d, now: base.addingTimeInterval(Double(k) * 86400)) }
+        let files = try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasPrefix("Автокопия ") }
+        XCTAssertEqual(files.count, 7, "храним 7 последних")
+        XCTAssertFalse(files.contains(first.lastPathComponent), "самая старая удалена")
+    }
+
+    func testStoreCopyOnlyWhenBuildChanges() throws {
+        let dir = try tempDir(), out = try tempDir(), d = freshDefaults()
+        let store = dir.appendingPathComponent("default.store")
+        try Data("db".utf8).write(to: store)
+        try Data("wal".utf8).write(to: URL(fileURLWithPath: store.path + "-wal"))
+        Persistence.copyStoreIfBuildChanged(store: store, into: out, build: "0.3.0-9", defaults: d)
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: out.path).isEmpty, "первый запуск — без копии")
+        Persistence.copyStoreIfBuildChanged(store: store, into: out, build: "0.3.0-9", defaults: d)
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: out.path).isEmpty, "та же сборка — без копии")
+        for (i, b) in ["0.4.0-10", "0.4.0-11", "0.4.0-12", "0.4.0-13"].enumerated() {
+            Persistence.copyStoreIfBuildChanged(store: store, into: out, build: b, defaults: d,
+                                                now: Date(timeIntervalSince1970: 1_800_000_000 + Double(i) * 86400))
+        }
+        let copies = try FileManager.default.contentsOfDirectory(atPath: out.path).sorted()
+        XCTAssertEqual(copies.count, 3, "храним 3 последние")
+        let files = try FileManager.default.contentsOfDirectory(atPath: out.appendingPathComponent(copies.last!).path)
+        XCTAssertEqual(Set(files), ["default.store", "default.store-wal"])
+        XCTAssertTrue(copies.last!.contains("было 0.4.0-12"))
+    }
+
+    // MARK: история
+
+    func testChangePeriodMovesWorkoutAndUpdatesTargets() throws {
+        let t = try templates()[0]
+        let w = done(t, .light, daysAgo: 2, weight: 30, reps: 6, onlyFirst: true)
+        let bench = try exercise("Жим гантелей лёжа")
+        XCTAssertNotNil(WorkoutService.previousSets(for: bench, period: .light, excluding: nil))
+        WorkoutService.changePeriod(w, to: .heavy, in: ctx)
+        XCTAssertEqual(w.period, .heavy)
+        XCTAssertNil(WorkoutService.previousSets(for: bench, period: .light, excluding: nil), "ушла с лёгкой")
+        XCTAssertEqual(WorkoutService.previousSets(for: bench, period: .heavy, excluding: nil)?.sets.first?.weight, 30)
+        XCTAssertEqual(WorkoutService.series(exercise: bench, period: .heavy, metric: .weight).map(\.value), [30])
+        let item = try XCTUnwrap(w.items.first)
+        XCTAssertEqual(RepRange(min: item.repMin, max: item.repMax), t.sortedItems[0].range(for: .heavy), "цели — из шаблона для тяжёлой")
+    }
+
+    func testEditingPastSetChangesHistory() throws {
+        let t = try templates()[0]
+        let w = done(t, .medium, daysAgo: 2, weight: 22.5, reps: 8, onlyFirst: true)
+        let s = try XCTUnwrap(w.items.first?.sortedSets.first)
+        s.weight = 25
+        WorkoutService.save(ctx)
+        let bench = try exercise("Жим гантелей лёжа")
+        XCTAssertEqual(WorkoutService.series(exercise: bench, period: .medium, metric: .weight).map(\.value), [25])
+        ctx.delete(w); WorkoutService.save(ctx)
+        XCTAssertNil(WorkoutService.previousSets(for: bench, period: .medium, excluding: nil), "удалённая тренировка больше не учитывается")
+    }
+
     func testNumberParsing() {
         XCTAssertEqual(SetRow.parse("27,5"), 27.5)
         XCTAssertEqual(SetRow.parse("30"), 30)

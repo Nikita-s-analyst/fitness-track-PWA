@@ -180,6 +180,24 @@ enum WorkoutService {
         save(ctx)
     }
 
+    /// Сменить период прошлой тренировки: цели повторов берутся из шаблона для нового периода
+    static func changePeriod(_ w: Workout, to p: Period, in ctx: ModelContext) {
+        guard w.period != p else { return }
+        w.period = p
+        if let t = w.template {
+            let tItems = t.sortedItems
+            for item in w.items {
+                if let sp = item.sourcePosition, sp < tItems.count,
+                   tItems[sp].exercise?.persistentModelID == item.exercise?.persistentModelID {
+                    let r = tItems[sp].range(for: p)
+                    item.repMin = r.min
+                    item.repMax = r.max
+                }
+            }
+        }
+        save(ctx)
+    }
+
     // MARK: изменения программы по ходу тренировки
 
     /// Что поменялось относительно шаблона; nil — ничего (или тренировка без шаблона)

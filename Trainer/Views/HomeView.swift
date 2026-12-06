@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import SwiftData
 
 struct HomeView: View {
@@ -11,12 +12,34 @@ struct HomeView: View {
     @State private var editing: TemplateDraft?
     @State private var toast: String?
     @State private var searchDemo = false
+    @Query(filter: #Predicate<Workout> { $0.isDemo == false && $0.finishedAt != nil }) private var ownWorkouts: [Workout]
+    @Query(filter: #Predicate<BodyEntry> { $0.isDemo == false }) private var ownBody: [BodyEntry]
+    @AppStorage(Persistence.manualBackupKey) private var lastBackupTS: Double = 0
+    @State private var exportDoc: BackupDocument?
+    @State private var showExporter = false
+    private let expiry = Signing.expirationDate()
+
+    private var lastBackup: Date? { lastBackupTS > 0 ? Date(timeIntervalSince1970: lastBackupTS) : nil }
+    private var remindBackup: Bool {
+        Persistence.shouldRemindBackup(hasOwnData: !ownWorkouts.isEmpty || !ownBody.isEmpty, lastBackup: lastBackup)
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 14) {
                     PeriodPicker(period: $period)
+                    if let e = expiry, Signing.isLastDay(e) {
+                        NoticeBanner(icon: "exclamationmark.triangle.fill", tint: .orange,
+                                     title: "Сегодня истекает подпись",
+                                     text: "Переподпиши через Sideloadly тем же Apple ID, иначе завтра приложение не откроется. Не удаляй его.")
+                    }
+                    if remindBackup {
+                        NoticeBanner(icon: "externaldrive.badge.exclamationmark", tint: .accentBlue,
+                                     title: lastBackup.map { "Бэкапа не было \(Signing.daysLeft(until: .now, now: $0)) дн." } ?? "Ещё ни одного бэкапа",
+                                     text: "Данные хранятся только на телефоне. Сохрани копию в iCloud Drive или на комп.",
+                                     action: ("Сделать бэкап", exportBackup))
+                    }
                     if let w = active.first {
                         Button(action: openWorkout) { ActiveBanner(workout: w) }
                             .buttonStyle(PressStyle())
@@ -54,9 +77,22 @@ struct HomeView: View {
                 ExerciseHistoryView(exercise: e)
             }
             .sheet(item: $editing) { d in TemplateEditorView(draft: d) }
+            .fileExporter(isPresented: $showExporter, document: exportDoc, contentType: .json,
+                          defaultFilename: "fitness-backup-\(Date.now.formatted(.iso8601.year().month().day()))") { result in
+                if case .success = result { Persistence.markManualBackup(); toast = "Бэкап сохранён" }
+            }
             .sheet(isPresented: $searchDemo) { ExercisePickerView(initialQuery: "пресс") { _ in } }
             .overlay(alignment: .top) { ToastView(text: $toast) }
             .onAppear(perform: applyLaunchScreen)
+        }
+    }
+
+    private func exportBackup() {
+        do {
+            exportDoc = BackupDocument(data: try Backup.export(ctx))
+            showExporter = true
+        } catch {
+            toast = "Не удалось сделать бэкап: \(error.localizedDescription)"
         }
     }
 
@@ -78,6 +114,34 @@ struct HomeView: View {
             if let ex = first.sortedItems.first?.exercise { path.append(ex) }
         default: break
         }
+    }
+}
+
+/// Стеклянная плашка-напоминание
+struct NoticeBanner: View {
+    let icon: String
+    let tint: Color
+    let title: String
+    let text: String
+    var action: (String, () -> Void)? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: icon).font(.title3).foregroundStyle(tint)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(.subheadline.weight(.semibold))
+                    Text(text).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            if let action {
+                Button(action: action.1) { Text(action.0).frame(maxWidth: .infinity) }
+                    .secondaryButton()
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glass(RoundedRectangle(cornerRadius: 22, style: .continuous), tint: tint)
     }
 }
 

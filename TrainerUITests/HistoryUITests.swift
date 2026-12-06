@@ -15,13 +15,22 @@ final class HistoryUITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: "historyRow")
     }
 
-    /// Кнопка подтверждения в диалоге (ищем по идентификатору, иначе — последнюю «Удалить» на экране)
+    /// Кнопка подтверждения в диалоге: первая нажимаемая с нашим id, иначе — последняя «Удалить»
     private func confirm(_ app: XCUIApplication) {
-        let byId = app.buttons["confirmDelete"]
-        if byId.waitForExistence(timeout: 3) { byId.tap(); return }
-        let all = app.buttons.matching(NSPredicate(format: "label == 'Удалить'"))
-        XCTAssertTrue(all.firstMatch.waitForExistence(timeout: 3), "нет кнопки подтверждения")
-        all.element(boundBy: all.count - 1).tap()
+        let byId = app.buttons.matching(identifier: "confirmDelete")
+        let byLabel = app.buttons.matching(NSPredicate(format: "label == 'Удалить'"))
+        let deadline = Date().addingTimeInterval(5)
+        while Date() < deadline {
+            for q in [byId, byLabel] {
+                for i in stride(from: q.count - 1, through: 0, by: -1) {
+                    let b = q.element(boundBy: i)
+                    if b.exists && b.isHittable { b.tap(); return }
+                }
+            }
+            usleep(200_000)
+        }
+        print(app.debugDescription)
+        XCTFail("нет кнопки подтверждения")
     }
 
     private func assertAlive(_ app: XCUIApplication, _ msg: String) {
@@ -35,7 +44,7 @@ final class HistoryUITests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 10))
         let before = rows(app).count
         first.swipeLeft()
-        let swipe = app.buttons["swipeDelete"]
+        let swipe = app.buttons["swipeDelete"].firstMatch
         if swipe.waitForExistence(timeout: 3) { swipe.tap() } else { app.buttons["Удалить"].firstMatch.tap() }
         confirm(app)
         assertAlive(app, "после удаления свайпом")
@@ -49,8 +58,10 @@ final class HistoryUITests: XCTestCase {
         app.buttons["Выбрать"].tap()
         rows(app).element(boundBy: 0).tap()
         rows(app).element(boundBy: 1).tap()
-        let del = app.buttons["deleteSelected"]
+        let del = app.buttons["deleteSelected"].firstMatch
         XCTAssertTrue(del.waitForExistence(timeout: 3))
+        if !del.isEnabled { print(app.debugDescription) }
+        XCTAssertTrue(del.isEnabled, "строки не выбрались")
         del.tap()
         confirm(app)
         assertAlive(app, "после удаления нескольких")
@@ -59,8 +70,9 @@ final class HistoryUITests: XCTestCase {
 
     func testDeleteFromEditScreen() {
         let app = launch("edit")
-        let del = app.buttons["deleteWorkout"]
-        for _ in 0..<8 where !del.isHittable { app.swipeUp() }
+        let del = app.buttons["deleteWorkout"].firstMatch
+        XCTAssertTrue(app.buttons["Лёгкая"].waitForExistence(timeout: 10))
+        for _ in 0..<10 where !(del.exists && del.isHittable) { app.swipeUp() }
         XCTAssertTrue(del.waitForExistence(timeout: 5))
         del.tap()
         confirm(app)

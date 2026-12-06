@@ -53,13 +53,30 @@ jobs:
           echo "UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl list devices | grep "$UDID" | tee -a xcode-version.txt
 
-      - name: Unit tests (simulator)
+      - name: Build for testing
         run: |
           set -o pipefail
-          xcodebuild test -project Trainer.xcodeproj -scheme Trainer \
+          xcodebuild build-for-testing -project Trainer.xcodeproj -scheme Trainer \
             -destination "id=$UDID" -derivedDataPath build/sim \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             2>&1 | tee test.log | xcbeautify --renderer github-actions
+
+      - name: Warm up simulator
+        run: |
+          xcrun simctl boot "$UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find build/sim -path "*Debug-iphonesimulator/Trainer.app" -type d | head -1)
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" com.nikita.trainer -uitest -demo || true
+          sleep 15
+          xcrun simctl terminate "$UDID" com.nikita.trainer || true
+
+      - name: Tests (unit + UI, simulator)
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project Trainer.xcodeproj -scheme Trainer \
+            -destination "id=$UDID" -derivedDataPath build/sim \
+            2>&1 | tee -a test.log | xcbeautify --renderer github-actions
 
       - name: Build for device (unsigned)
         run: |

@@ -2,8 +2,12 @@ import SwiftUI
 
 struct SummaryView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var ctx
     let workout: Workout
+    var change: TemplateChange? = nil
     @State private var appeared = false
+    @State private var askChange = false
+    @State private var savedChange = false
 
     var body: some View {
         let s = WorkoutService.summary(workout)
@@ -43,7 +47,22 @@ struct SummaryView: View {
             }
             .background { AppBackground() }
             .sensoryFeedback(.success, trigger: appeared)
-            .onAppear { withAnimation(.spring(duration: 0.6, bounce: 0.4).delay(0.2)) { appeared = true } }
+            .onAppear {
+                withAnimation(.spring(duration: 0.6, bounce: 0.4).delay(0.2)) { appeared = true }
+                if change != nil && !savedChange {
+                    Task { try? await Task.sleep(for: .seconds(0.7)); askChange = true }
+                }
+            }
+            .alert("Программа изменилась", isPresented: $askChange) {
+                Button("Сохранить в шаблон") {
+                    if let c = change { WorkoutService.saveTemplate(c.draft, in: ctx); savedChange = true }
+                }
+                Button("Оставить как было", role: .cancel) {}
+            } message: {
+                if let c = change {
+                    Text("Сохранить изменения в «\(c.templateName)»?\n\n" + c.lines.joined(separator: "\n"))
+                }
+            }
         }
     }
 

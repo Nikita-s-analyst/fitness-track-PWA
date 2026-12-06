@@ -126,66 +126,82 @@ struct ExercisePickerView: View {
     @Environment(\.modelContext) private var ctx
     @Environment(\.dismiss) private var dismiss
     @Query private var all: [Exercise]
+    var title: String = "Упражнение"
+    /// для замены: показать аналоги этого упражнения
+    var analogsFor: Exercise? = nil
+    var initialQuery: String = ""
     var onPick: (Exercise) -> Void
     @State private var query = ""
-    @State private var group = "Все"
 
+    private var trimmed: String { query.trimmed }
+    private var used: Set<PersistentIdentifier> { ExerciseSearch.usedIDs(all) }
     private var sorted: [Exercise] { all.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending } }
-    private var groups: [String] { ["Все"] + Array(Set(all.map(\.group))).sorted() }
-    private var trimmed: String { query.trimmingCharacters(in: .whitespaces) }
-    private var filtered: [Exercise] {
-        sorted.filter { (group == "Все" || $0.group == group) && (trimmed.isEmpty || $0.name.localizedCaseInsensitiveContains(trimmed)) }
-    }
     private var canCreate: Bool {
-        !trimmed.isEmpty && !all.contains { $0.name.compare(trimmed, options: .caseInsensitive) == .orderedSame }
+        !trimmed.isEmpty && !all.contains { normalizedName($0.name) == normalizedName(trimmed) }
     }
+    private static let groupOrder = ["Грудь", "Спина", "Плечи", "Бицепс", "Трицепс", "Предплечья", "Ноги", "Пресс"]
 
     var body: some View {
+        let used = self.used   // считаем один раз за отрисовку
         NavigationStack {
             List {
-                Section {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(groups, id: \.self) { g in
-                                Button(g) { withAnimation(.snappy) { group = g } }
-                                    .font(.subheadline.weight(.medium))
-                                    .padding(.horizontal, 14).padding(.vertical, 7)
-                                    .background(g == group ? Color.accentBlue : Color.white.opacity(0.08), in: Capsule())
-                                    .foregroundStyle(g == group ? Color.white : Color.secondary)
-                                    .buttonStyle(.plain)
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-
-                if canCreate {
-                    Section("Новое упражнение") {
-                        Button { create(.weight) } label: { Label("«\(trimmed)» — с весом", systemImage: "scalemass") }
-                        Button { create(.reps) } label: { Label("«\(trimmed)» — свой вес", systemImage: "figure.core.training") }
-                    }
-                }
-                Section {
-                    ForEach(filtered) { e in
-                        Button { pick(e) } label: {
-                            HStack {
-                                Text(e.name).foregroundStyle(.primary)
-                                Spacer()
-                                Text(e.group).font(.caption).foregroundStyle(.secondary)
-                            }
+                if trimmed.isEmpty {
+                    if let ex = analogsFor {
+                        let analogs = Catalog.analogs(for: ex, among: all, used: used)
+                        Section {
+                            if analogs.isEmpty { Text("Аналогов в справочнике нет — найди через поиск").foregroundStyle(.secondary) }
+                            ForEach(analogs) { row($0, used) }
+                        } header: {
+                            Text("Аналоги: \(ex.muscle ?? ex.group)")
                         }
                     }
-                    if filtered.isEmpty && !canCreate { Text("Ничего не нашлось").foregroundStyle(.secondary) }
+                    let recent = sorted.filter { used.contains($0.persistentModelID) }
+                    if !recent.isEmpty {
+                        Section("Уже делал") { ForEach(recent) { row($0, used) } }
+                    }
+                    let groups = Dictionary(grouping: sorted.filter { !used.contains($0.persistentModelID) }, by: \.group)
+                    let keys = Self.groupOrder.filter { groups[$0] != nil } + groups.keys.filter { !Self.groupOrder.contains($0) }.sorted()
+                    ForEach(keys, id: \.self) { g in
+                        Section(g) { ForEach(groups[g] ?? []) { row($0, used) } }
+                    }
+                } else {
+                    if canCreate {
+                        Section("Нет такого? Создай") {
+                            Button { create(.weight) } label: { Label("«\(trimmed)» — с весом", systemImage: "scalemass") }
+                            Button { create(.reps) } label: { Label("«\(trimmed)» — свой вес", systemImage: "figure.core.training") }
+                        }
+                    }
+                    let found = ExerciseSearch.rank(trimmed, in: all, used: used)
+                    Section(found.isEmpty ? "Ничего не нашлось" : "Найдено: \(found.count)") {
+                        ForEach(found) { row($0, used) }
+                    }
                 }
             }
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Поиск или новое название")
-            .navigationTitle("Упражнение")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Название, слово или группа")
+            .autocorrectionDisabled()
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } } }
         }
         .presentationDetents([.large])
+        .onAppear { if query.isEmpty && !initialQuery.isEmpty { query = initialQuery } }
+    }
+
+    private func row(_ e: Exercise, _ used: Set<PersistentIdentifier>) -> some View {
+        Button { pick(e) } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(e.name).foregroundStyle(.primary)
+                    Text([e.muscle ?? e.group, e.equipment].compactMap { $0 }.joined(separator: " · "))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if used.contains(e.persistentModelID) {
+                    Image(systemName: "clock.arrow.circlepath").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .disabled(e.persistentModelID == analogsFor?.persistentModelID)
     }
 
     private func pick(_ e: Exercise) {
@@ -194,7 +210,7 @@ struct ExercisePickerView: View {
     }
 
     private func create(_ kind: ExerciseKind) {
-        let e = Exercise(name: trimmed, group: group == "Все" ? "Другое" : group, kind: kind)
+        let e = Exercise(name: trimmed, group: "Другое", kind: kind)
         ctx.insert(e)
         WorkoutService.save(ctx)
         pick(e)

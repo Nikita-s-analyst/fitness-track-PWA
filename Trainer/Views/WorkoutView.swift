@@ -98,6 +98,7 @@ struct ExerciseCard: View {
     @Bindable var item: WorkoutExercise
     let workout: Workout
     @Binding var toast: String?
+    @State private var replacing = false
 
     var body: some View {
         if item.isDeleted || item.modelContext == nil { EmptyView() } else { content }
@@ -118,6 +119,7 @@ struct ExerciseCard: View {
                 }
                 Spacer()
                 Menu {
+                    Button("Заменить", systemImage: "arrow.triangle.2.circlepath") { replacing = true }
                     Button("Выше", systemImage: "arrow.up") { withAnimation { WorkoutService.move(item, by: -1, in: ctx) } }
                     Button("Ниже", systemImage: "arrow.down") { withAnimation { WorkoutService.move(item, by: 1, in: ctx) } }
                     Button("Убрать из тренировки", systemImage: "trash", role: .destructive) {
@@ -156,6 +158,16 @@ struct ExerciseCard: View {
         }
         .card(padding: 14)
         .animation(.spring(duration: 0.35, bounce: 0.2), value: sets.count)
+        .onAppear { if LaunchArgs.screen == "replace" && item.position == 0 { replacing = true } }
+        .sheet(isPresented: $replacing) {
+            ExercisePickerView(title: "Заменить", analogsFor: ex) { new in
+                if workout.items.contains(where: { $0.exercise?.persistentModelID == new.persistentModelID }) {
+                    toast = "«\(new.name)» уже есть в тренировке"
+                } else {
+                    withAnimation(.spring(duration: 0.4)) { WorkoutService.replace(item, with: new, in: ctx) }
+                }
+            }
+        }
     }
 }
 

@@ -1,0 +1,3377 @@
+[
+{
+"name": "Концентрированный подъём",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Concentration_Curls"
+},
+{
+"name": "Концентрированный подъём стоя в наклоне",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_Concentration_Curl"
+},
+{
+"name": "Концентрированный подъём штанги сидя",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Seated_Close-Grip_Concentration_Barbell_Curl"
+},
+{
+"name": "Молотки на наклонной скамье",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Incline_Hammer_Curls"
+},
+{
+"name": "Молотки на скамье Скотта",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Preacher_Hammer_Dumbbell_Curl"
+},
+{
+"name": "Молотки поочерёдно",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Alternate_Hammer_Curl"
+},
+{
+"name": "Молотки с гантелями",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Hammer_Curls"
+},
+{
+"name": "Молотки с канатом в кроссовере",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Hammer_Curls_-_Rope_Attachment"
+},
+{
+"name": "Молотки через корпус",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Cross_Body_Hammer_Curl"
+},
+{
+"name": "Подъём EZ-штанги",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "EZ-гриф",
+"kind": "weight",
+"source": "EZ-Bar_Curl"
+},
+{
+"name": "Подъём EZ-штанги узким хватом",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Close-Grip_EZ_Bar_Curl"
+},
+{
+"name": "Подъём гантелей лёжа грудью на наклонной",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Prone_Incline_Curl"
+},
+{
+"name": "Подъём гантелей лёжа на спине",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Lying_Supine_Dumbbell_Curl"
+},
+{
+"name": "Подъём гантелей на бицепс поочерёдно",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Alternate_Bicep_Curl"
+},
+{
+"name": "Подъём гантелей на бицепс сидя",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Seated_Dumbbell_Curl"
+},
+{
+"name": "Подъём гантелей на бицепс стоя",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Bicep_Curl"
+},
+{
+"name": "Подъём гантелей на наклонной поочерёдно",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Alternate_Incline_Dumbbell_Curl"
+},
+{
+"name": "Подъём гантелей на наклонной с разворотом наружу",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Incline_Inner_Biceps_Curl"
+},
+{
+"name": "Подъём гантелей на наклонной с супинацией",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Flexor_Incline_Dumbbell_Curls"
+},
+{
+"name": "Подъём гантелей на наклонной скамье",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Incline_Dumbbell_Curl"
+},
+{
+"name": "Подъём гантелей обратным хватом",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_Dumbbell_Reverse_Curl"
+},
+{
+"name": "Подъём гантелей сидя с разворотом наружу",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Seated_Dumbbell_Inner_Biceps_Curl"
+},
+{
+"name": "Подъём гантелей стоя с разворотом наружу",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_Inner-Biceps_Curl"
+},
+{
+"name": "Подъём гантели через наклонную скамью стоя",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_One-Arm_Dumbbell_Curl_Over_Incline_Bench"
+},
+{
+"name": "Подъём штанги вдоль корпуса (драг-керл)",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Drag_Curl"
+},
+{
+"name": "Подъём штанги на бицепс",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Curl"
+},
+{
+"name": "Подъём штанги на бицепс лёжа на высокой скамье",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Lying_High_Bench_Barbell_Curl"
+},
+{
+"name": "Подъём штанги на бицепс лёжа на наклонной",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Curls_Lying_Against_An_Incline"
+},
+{
+"name": "Подъём штанги на бицепс узким хватом",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Close-Grip_Standing_Barbell_Curl"
+},
+{
+"name": "Подъём штанги на бицепс широким хватом",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Wide-Grip_Standing_Barbell_Curl"
+},
+{
+"name": "Подъём штанги обратным хватом",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Reverse_Barbell_Curl"
+},
+{
+"name": "Сгибание одной рукой в кроссовере",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Standing_One-Arm_Cable_Curl"
+},
+{
+"name": "Сгибания Зоттмана",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Zottman_Curl"
+},
+{
+"name": "Сгибания Зоттмана на скамье Скотта",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Zottman_Preacher_Curl"
+},
+{
+"name": "Сгибания в кроссовере",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Standing_Biceps_Cable_Curl"
+},
+{
+"name": "Сгибания в тренажёре",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Machine_Bicep_Curl"
+},
+{
+"name": "Сгибания на Скотте в тренажёре",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Machine_Preacher_Curls"
+},
+{
+"name": "Сгибания на Скотте обратным хватом",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "EZ-гриф",
+"kind": "weight",
+"source": "Reverse_Barbell_Preacher_Curls"
+},
+{
+"name": "Сгибания на Скотте с гантелью одной рукой",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "One_Arm_Dumbbell_Preacher_Curl"
+},
+{
+"name": "Сгибания на Скотте с гантелями",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Two-Arm_Dumbbell_Preacher_Curl"
+},
+{
+"name": "Сгибания на скамье Скотта",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Preacher_Curl"
+},
+{
+"name": "Сгибания на скамье Скотта с нижнего блока",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Preacher_Curl"
+},
+{
+"name": "Сгибания рук на нижнем блоке обратным хватом",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Reverse_Cable_Curl"
+},
+{
+"name": "Сгибания рук с верхних блоков",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "High_Cable_Curls"
+},
+{
+"name": "Сгибания рук с верхних блоков в стороны",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Overhead_Cable_Curl"
+},
+{
+"name": "Сгибания рук с нижнего блока лёжа",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Lying_Cable_Curl"
+},
+{
+"name": "Сгибания с блином обратным хватом",
+"group": "Бицепс",
+"muscle": "Бицепс",
+"mechanic": "isolation",
+"equipment": "Другое",
+"kind": "weight",
+"source": "Reverse_Plate_Curls"
+},
+{
+"name": "Бабочка (пек-дек)",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Butterfly"
+},
+{
+"name": "Жим в Смите головой вниз",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Decline_Smith_Press"
+},
+{
+"name": "Жим в Смите на наклонной",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_Incline_Bench_Press"
+},
+{
+"name": "Жим в Хаммере головой вниз",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Leverage_Decline_Chest_Press"
+},
+{
+"name": "Жим в Хаммере на наклонной",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Leverage_Incline_Chest_Press"
+},
+{
+"name": "Жим в кроссовере на наклонной",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Incline_Cable_Chest_Press"
+},
+{
+"name": "Жим в тренажёре (Хаммер)",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Leverage_Chest_Press"
+},
+{
+"name": "Жим гантелей головой вниз",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Decline_Dumbbell_Bench_Press"
+},
+{
+"name": "Жим гантелей лёжа",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Bench_Press"
+},
+{
+"name": "Жим гантелей лёжа нейтральным хватом",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Bench_Press_with_Neutral_Grip"
+},
+{
+"name": "Жим гантелей на наклонной",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Incline_Dumbbell_Press"
+},
+{
+"name": "Жим гантелей на наклонной ладонями внутрь",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Incline_Dumbbell_Bench_With_Palms_Facing_In"
+},
+{
+"name": "Жим гантелей на наклонной нейтральным хватом",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Hammer_Grip_Incline_DB_Bench_Press"
+},
+{
+"name": "Жим гантели лёжа одной рукой",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "One_Arm_Dumbbell_Bench_Press"
+},
+{
+"name": "Жим лёжа в Смите",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_Bench_Press"
+},
+{
+"name": "Жим лёжа в тренажёре",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Machine_Bench_Press"
+},
+{
+"name": "Жим от груди в кроссовере",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Chest_Press"
+},
+{
+"name": "Жим от груди стоя в кроссовере",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Standing_Cable_Chest_Press"
+},
+{
+"name": "Жим штанги головой вниз",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Decline_Barbell_Bench_Press"
+},
+{
+"name": "Жим штанги головой вниз широким хватом",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Wide-Grip_Decline_Barbell_Bench_Press"
+},
+{
+"name": "Жим штанги лёжа",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Bench_Press_-_Medium_Grip"
+},
+{
+"name": "Жим штанги лёжа к шее (гильотина)",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Guillotine_Bench_Press"
+},
+{
+"name": "Жим штанги лёжа широким хватом",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Wide-Grip_Barbell_Bench_Press"
+},
+{
+"name": "Жим штанги на наклонной",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Incline_Bench_Press_-_Medium_Grip"
+},
+{
+"name": "Отжимания на брусьях",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Другое",
+"kind": "reps",
+"source": "Dips_-_Chest_Version"
+},
+{
+"name": "Отжимания от возвышения средним хватом",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Incline_Push-Up_Medium"
+},
+{
+"name": "Отжимания от возвышения широким хватом",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Incline_Push-Up_Wide"
+},
+{
+"name": "Отжимания от пола",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Pushups"
+},
+{
+"name": "Отжимания от скамьи руками на возвышении",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Incline_Push-Up"
+},
+{
+"name": "Отжимания с ногами на возвышении",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Другое",
+"kind": "reps",
+"source": "Decline_Push-Up"
+},
+{
+"name": "Отжимания с ногами на скамье",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Push-Ups_With_Feet_Elevated"
+},
+{
+"name": "Отжимания широким хватом",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Push-Up_Wide"
+},
+{
+"name": "Пуловер с гантелью",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Bent-Arm_Dumbbell_Pullover"
+},
+{
+"name": "Пуловер с гантелью на прямых руках",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Straight-Arm_Dumbbell_Pullover"
+},
+{
+"name": "Пуловер со штангой на скамье с отрицательным наклоном",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Wide-Grip_Decline_Barbell_Pullover"
+},
+{
+"name": "Разводка в кроссовере на наклонной",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Incline_Cable_Flye"
+},
+{
+"name": "Разводка гантелей головой вниз",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Decline_Dumbbell_Flyes"
+},
+{
+"name": "Разводка гантелей лёжа",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Flyes"
+},
+{
+"name": "Разводка лёжа в кроссовере",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Flat_Bench_Cable_Flyes"
+},
+{
+"name": "Разводка на наклонной",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Incline_Dumbbell_Flyes"
+},
+{
+"name": "Разводка на наклонной с поворотом кистей",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Incline_Dumbbell_Flyes_-_With_A_Twist"
+},
+{
+"name": "Разводка одной гантелью лёжа",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "One-Arm_Flat_Bench_Dumbbell_Flye"
+},
+{
+"name": "Сведение одной рукой в кроссовере",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Single-Arm_Cable_Crossover"
+},
+{
+"name": "Сведение рук в кроссовере",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Crossover"
+},
+{
+"name": "Сведение рук в кроссовере снизу вверх",
+"group": "Грудь",
+"muscle": "Грудь",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Low_Cable_Crossover"
+},
+{
+"name": "Боковые выпады со штангой",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Side_Split_Squat"
+},
+{
+"name": "Болгарские выпады в Смите",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Single-Leg_Split_Squat"
+},
+{
+"name": "Болгарские выпады с гантелями",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Split_Squat_with_Dumbbells"
+},
+{
+"name": "Болгарские выпады со штангой",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "One_Leg_Barbell_Squat"
+},
+{
+"name": "Выпады в ходьбе без веса",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Другое",
+"kind": "reps",
+"source": "Bodyweight_Walking_Lunge"
+},
+{
+"name": "Выпады с гантелями",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Lunges"
+},
+{
+"name": "Выпады со штангой",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Lunge"
+},
+{
+"name": "Выпады со штангой в ходьбе",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Walking_Lunge"
+},
+{
+"name": "Гакк-приседания",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Hack_Squat"
+},
+{
+"name": "Гакк-приседания с узкой постановкой",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Narrow_Stance_Hack_Squats"
+},
+{
+"name": "Гакк-приседания со штангой сзади",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Hack_Squat"
+},
+{
+"name": "Глубокий присед со штангой",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Full_Squat"
+},
+{
+"name": "Жим ногами",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Leg_Press"
+},
+{
+"name": "Жим ногами в Смите",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_Leg_Press"
+},
+{
+"name": "Жим ногами с узкой постановкой",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Narrow_Stance_Leg_Press"
+},
+{
+"name": "Зашагивания с гантелями",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Step_Ups"
+},
+{
+"name": "Зашагивания со штангой",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Step_Ups"
+},
+{
+"name": "Икры в жиме ногами",
+"group": "Ноги",
+"muscle": "Икры",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Calf_Press_On_The_Leg_Press_Machine"
+},
+{
+"name": "Икры в тренажёре",
+"group": "Ноги",
+"muscle": "Икры",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Calf_Press"
+},
+{
+"name": "Наклоны со штангой (гуд морнинг)",
+"group": "Ноги",
+"muscle": "Бицепс бедра",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Good_Morning"
+},
+{
+"name": "Обратная гиперэкстензия",
+"group": "Ноги",
+"muscle": "Бицепс бедра",
+"mechanic": null,
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Reverse_Hyperextension"
+},
+{
+"name": "Обратные выпады с возвышения",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Elevated_Back_Lunge"
+},
+{
+"name": "Обратные выпады с гантелями",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Rear_Lunge"
+},
+{
+"name": "Ослиные подъёмы на носки",
+"group": "Ноги",
+"muscle": "Икры",
+"mechanic": "isolation",
+"equipment": "Другое",
+"kind": "weight",
+"source": "Donkey_Calf_Raises"
+},
+{
+"name": "Отведение ноги назад в кроссовере",
+"group": "Ноги",
+"muscle": "Ягодицы",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "One-Legged_Cable_Kickback"
+},
+{
+"name": "Отведение ноги назад на четвереньках",
+"group": "Ноги",
+"muscle": "Ягодицы",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Glute_Kickback"
+},
+{
+"name": "Отведение ноги назад стоя",
+"group": "Ноги",
+"muscle": "Ягодицы",
+"mechanic": "isolation",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Leg_Lift"
+},
+{
+"name": "Подъём на носки в Смите",
+"group": "Ноги",
+"muscle": "Икры",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_Calf_Raise"
+},
+{
+"name": "Подъём на носки сидя",
+"group": "Ноги",
+"muscle": "Икры",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Seated_Calf_Raise"
+},
+{
+"name": "Подъём на носки сидя со штангой",
+"group": "Ноги",
+"muscle": "Икры",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Seated_Calf_Raise"
+},
+{
+"name": "Подъём на носки стоя",
+"group": "Ноги",
+"muscle": "Икры",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Standing_Calf_Raises"
+},
+{
+"name": "Подъём на носки стоя с гантелями",
+"group": "Ноги",
+"muscle": "Икры",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_Dumbbell_Calf_Raise"
+},
+{
+"name": "Подъём на носки стоя со штангой",
+"group": "Ноги",
+"muscle": "Икры",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Standing_Barbell_Calf_Raise"
+},
+{
+"name": "Подъём на носок с гантелью на одной ноге",
+"group": "Ноги",
+"muscle": "Икры",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Calf_Raise_On_A_Dumbbell"
+},
+{
+"name": "Подъём на носок сидя с гантелью",
+"group": "Ноги",
+"muscle": "Икры",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Seated_One-Leg_Calf_Raise"
+},
+{
+"name": "Подъём носков в Смите (передняя голень)",
+"group": "Ноги",
+"muscle": "Икры",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_Reverse_Calf_Raises"
+},
+{
+"name": "Приведение ноги на нижнем блоке",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Hip_Adduction"
+},
+{
+"name": "Приседания Зерхера",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Zercher_Squats"
+},
+{
+"name": "Приседания без веса",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Bodyweight_Squat"
+},
+{
+"name": "Приседания в Смите",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_Squat"
+},
+{
+"name": "Приседания на ящик",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Box_Squat"
+},
+{
+"name": "Приседания плие с гантелью",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Plie_Dumbbell_Squat"
+},
+{
+"name": "Приседания с гантелями",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Squat"
+},
+{
+"name": "Приседания с гантелями до скамьи",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Squat_To_A_Bench"
+},
+{
+"name": "Приседания со штангой",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Squat"
+},
+{
+"name": "Приседания со штангой до скамьи",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Squat_To_A_Bench"
+},
+{
+"name": "Приседания со штангой с узкой постановкой",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Narrow_Stance_Squats"
+},
+{
+"name": "Приседания со штангой с широкой постановкой",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Wide_Stance_Barbell_Squat"
+},
+{
+"name": "Протяжка каната между ног",
+"group": "Ноги",
+"muscle": "Ягодицы",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Pull_Through"
+},
+{
+"name": "Разведение ног в тренажёре",
+"group": "Ноги",
+"muscle": "Отводящие",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Thigh_Abductor"
+},
+{
+"name": "Разгибание одной ноги в тренажёре",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Single-Leg_Leg_Extension"
+},
+{
+"name": "Разгибания ног в тренажёре",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Leg_Extensions"
+},
+{
+"name": "Румынская тяга",
+"group": "Ноги",
+"muscle": "Бицепс бедра",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Romanian_Deadlift"
+},
+{
+"name": "Сведение ног в тренажёре",
+"group": "Ноги",
+"muscle": "Приводящие",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Thigh_Adductor"
+},
+{
+"name": "Сгибание ноги стоя в тренажёре",
+"group": "Ноги",
+"muscle": "Бицепс бедра",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Standing_Leg_Curl"
+},
+{
+"name": "Сгибания ног лёжа",
+"group": "Ноги",
+"muscle": "Бицепс бедра",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Lying_Leg_Curls"
+},
+{
+"name": "Сгибания ног сидя",
+"group": "Ноги",
+"muscle": "Бицепс бедра",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Seated_Leg_Curl"
+},
+{
+"name": "Становая тяга в рычажном тренажёре",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Leverage_Deadlift"
+},
+{
+"name": "Становая тяга на прямых ногах",
+"group": "Ноги",
+"muscle": "Бицепс бедра",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Stiff-Legged_Barbell_Deadlift"
+},
+{
+"name": "Становая тяга одной рукой сбоку",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "One-Arm_Side_Deadlift"
+},
+{
+"name": "Становая тяга с нижнего блока",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Deadlifts"
+},
+{
+"name": "Становая тяга с трэп-грифом",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Другое",
+"kind": "weight",
+"source": "Trap_Bar_Deadlift"
+},
+{
+"name": "Становая тяга сумо",
+"group": "Ноги",
+"muscle": "Бицепс бедра",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Sumo_Deadlift"
+},
+{
+"name": "Тяга гантелей на прямых ногах",
+"group": "Ноги",
+"muscle": "Бицепс бедра",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Stiff-Legged_Dumbbell_Deadlift"
+},
+{
+"name": "Тяга на прямых ногах в Смите",
+"group": "Ноги",
+"muscle": "Бицепс бедра",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_Stiff-Legged_Deadlift"
+},
+{
+"name": "Фронтальные приседания",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Front_Barbell_Squat"
+},
+{
+"name": "Фронтальные приседания до скамьи",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Front_Barbell_Squat_To_A_Bench"
+},
+{
+"name": "Фронтальные приседания тяжелоатлетическим хватом",
+"group": "Ноги",
+"muscle": "Квадрицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Front_Squat_Clean_Grip"
+},
+{
+"name": "Ягодично-бицепсовый подъём (GHR)",
+"group": "Ноги",
+"muscle": "Бицепс бедра",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Glute_Ham_Raise"
+},
+{
+"name": "Ягодичный мост со штангой",
+"group": "Ноги",
+"muscle": "Ягодицы",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Glute_Bridge"
+},
+{
+"name": "Ягодичный мост со штангой от скамьи",
+"group": "Ноги",
+"muscle": "Ягодицы",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Hip_Thrust"
+},
+{
+"name": "Ягодичный мостик на одной ноге",
+"group": "Ноги",
+"muscle": "Ягодицы",
+"mechanic": "isolation",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Single_Leg_Glute_Bridge"
+},
+{
+"name": "Армейский жим сидя",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Seated_Barbell_Military_Press"
+},
+{
+"name": "Армейский жим стоя",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Standing_Military_Press"
+},
+{
+"name": "Внешняя ротация плеча на блоке",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "External_Rotation_with_Cable"
+},
+{
+"name": "Внешняя ротация плеча с гантелью",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "External_Rotation"
+},
+{
+"name": "Внутренняя ротация плеча на блоке",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Internal_Rotation"
+},
+{
+"name": "Жим Арнольда",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Arnold_Dumbbell_Press"
+},
+{
+"name": "Жим в Смите сидя",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_Overhead_Shoulder_Press"
+},
+{
+"name": "Жим в кроссовере сидя на плечи",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Seated_Cable_Shoulder_Press"
+},
+{
+"name": "Жим в тренажёре на плечи",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Leverage_Shoulder_Press"
+},
+{
+"name": "Жим вверх в кроссовере",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Shoulder_Press"
+},
+{
+"name": "Жим вверх в кроссовере поочерёдно",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Alternating_Cable_Shoulder_Press"
+},
+{
+"name": "Жим гантелей сидя",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Seated_Dumbbell_Press"
+},
+{
+"name": "Жим гантелей стоя",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Shoulder_Press"
+},
+{
+"name": "Жим гантелей стоя ладонями внутрь",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_Palms-In_Dumbbell_Press"
+},
+{
+"name": "Жим гантелей стоя над головой",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_Dumbbell_Press"
+},
+{
+"name": "Жим гантелей стоя поочерёдно",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_Alternating_Dumbbell_Press"
+},
+{
+"name": "Жим гантели одной рукой ладонью внутрь",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_Palm-In_One-Arm_Dumbbell_Press"
+},
+{
+"name": "Жим гантели одной рукой стоя",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_One-Arm_Shoulder_Press"
+},
+{
+"name": "Жим на плечи в тренажёре сидя",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Machine_Shoulder_Military_Press"
+},
+{
+"name": "Жим штанги сидя",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Shoulder_Press"
+},
+{
+"name": "Мах в сторону с нижнего блока",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Standing_Low-Pulley_Deltoid_Raise"
+},
+{
+"name": "Мах гантелью лёжа на боку",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Lying_One-Arm_Lateral_Raise"
+},
+{
+"name": "Мах гантелью лёжа на боку на заднюю дельту",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Lying_One-Arm_Rear_Lateral_Raise"
+},
+{
+"name": "Мах гантелью лёжа на боку на наклонной",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "One-Arm_Incline_Lateral_Raise"
+},
+{
+"name": "Махи в кроссовере",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Seated_Lateral_Raise"
+},
+{
+"name": "Махи в наклоне (задняя дельта)",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Seated_Bent-Over_Rear_Delt_Raise"
+},
+{
+"name": "Махи в наклоне с нижнего блока",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Bent_Over_Low-Pulley_Side_Lateral"
+},
+{
+"name": "Махи в наклоне с упором головой",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench"
+},
+{
+"name": "Махи в стороны и перед собой",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Side_Laterals_to_Front_Raise"
+},
+{
+"name": "Махи в стороны одной рукой с опорой",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "One-Arm_Side_Laterals"
+},
+{
+"name": "Махи гантелями в стороны",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Side_Lateral_Raise"
+},
+{
+"name": "Махи гантелями в стороны сидя",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Seated_Side_Lateral_Raise"
+},
+{
+"name": "Махи гантелями лёжа на заднюю дельту",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Lying_Rear_Lateral_Raise"
+},
+{
+"name": "Махи на заднюю дельту лёжа на наклонной",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Lying_Rear_Delt_Raise"
+},
+{
+"name": "Обратная бабочка",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Reverse_Machine_Flyes"
+},
+{
+"name": "Обратные махи в кроссовере",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Rear_Delt_Fly"
+},
+{
+"name": "Подъём блина перед собой",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Другое",
+"kind": "weight",
+"source": "Front_Plate_Raise"
+},
+{
+"name": "Подъём гантелей в плоскости лопаток",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Scaption"
+},
+{
+"name": "Подъём гантелей перед собой выше головы",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_Dumbbell_Straight-Arm_Front_Delt_Raise_Above_Head"
+},
+{
+"name": "Подъём рук перед собой с нижнего блока",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Front_Cable_Raise"
+},
+{
+"name": "Подъём штанги перед собой выше головы",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Standing_Front_Barbell_Raise_Over_Head"
+},
+{
+"name": "Подъём штанги перед собой лёжа на наклонной",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Straight_Raises_on_Incline_Bench"
+},
+{
+"name": "Протяжка плеч в Смите на наклонной",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Smith_Incline_Shoulder_Raise"
+},
+{
+"name": "Протяжка плеч гантелями на наклонной",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Incline_Shoulder_Raise"
+},
+{
+"name": "Протяжка плеч штангой на наклонной",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Incline_Shoulder_Raise"
+},
+{
+"name": "Разводка в наклоне с ротацией наружу",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Reverse_Flyes_With_External_Rotation"
+},
+{
+"name": "Разводка гантелей в наклоне",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Reverse_Flyes"
+},
+{
+"name": "Тяга гантели к подбородку одной рукой",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_One-Arm_Upright_Row"
+},
+{
+"name": "Тяга к подбородку в Смите одной рукой",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_One-Arm_Upright_Row"
+},
+{
+"name": "Тяга каната к лицу",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Face_Pull"
+},
+{
+"name": "Тяга каната на заднюю дельту",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Rope_Rear-Delt_Rows"
+},
+{
+"name": "Тяга штанги к груди на заднюю дельту",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Rear_Delt_Row"
+},
+{
+"name": "Тяга штанги к подбородку",
+"group": "Плечи",
+"muscle": "Дельты",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Upright_Barbell_Row"
+},
+{
+"name": "Пронация с гантелью лёжа",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Lying_Pronation"
+},
+{
+"name": "Разгибание запястья с гантелью сидя",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl"
+},
+{
+"name": "Разгибания запястий с гантелями на скамье",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench"
+},
+{
+"name": "Разгибания запястий с гантелями сидя",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Seated_Dumbbell_Palms-Down_Wrist_Curl"
+},
+{
+"name": "Разгибания запястий со штангой на скамье",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Palms-Down_Wrist_Curl_Over_A_Bench"
+},
+{
+"name": "Разгибания запястий со штангой сидя",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Seated_Palms-Down_Barbell_Wrist_Curl"
+},
+{
+"name": "Ролик для предплечий",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Другое",
+"kind": "weight",
+"source": "Wrist_Roller"
+},
+{
+"name": "Сгибание запястья с гантелью сидя",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl"
+},
+{
+"name": "Сгибания запястий на нижнем блоке",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Wrist_Curl"
+},
+{
+"name": "Сгибания запястий на нижнем блоке сидя",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl"
+},
+{
+"name": "Сгибания запястий с гантелями на скамье",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench"
+},
+{
+"name": "Сгибания запястий с гантелями сидя",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Seated_Dumbbell_Palms-Up_Wrist_Curl"
+},
+{
+"name": "Сгибания запястий со штангой за спиной",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl"
+},
+{
+"name": "Сгибания запястий со штангой на скамье",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench"
+},
+{
+"name": "Сгибания запястий со штангой сидя",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Seated_Palm-Up_Barbell_Wrist_Curl"
+},
+{
+"name": "Сгибания пальцев со штангой",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Finger_Curls"
+},
+{
+"name": "Супинация с гантелью лёжа",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Lying_Supination"
+},
+{
+"name": "Удержание блинов щипковым хватом",
+"group": "Предплечья",
+"muscle": "Предплечья",
+"mechanic": "isolation",
+"equipment": "Другое",
+"kind": "weight",
+"source": "Plate_Pinch"
+},
+{
+"name": "Боковая планка",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": null,
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Side_Bridge"
+},
+{
+"name": "Выкатка штанги с колен",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Ab_Rollout_-_On_Knees"
+},
+{
+"name": "Выкатка штанги со скамьи",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Rollout_from_Bench"
+},
+{
+"name": "Выкатка штанги стоя",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Ab_Rollout"
+},
+{
+"name": "Диагональный подъём на блоке снизу вверх",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Standing_Cable_Lift"
+},
+{
+"name": "Дровосек на блоке",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Standing_Cable_Wood_Chop"
+},
+{
+"name": "Жим Паллофа",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Pallof_Press"
+},
+{
+"name": "Жим Паллофа с поворотом",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Pallof_Press_With_Rotation"
+},
+{
+"name": "Косые скручивания",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Oblique_Crunches"
+},
+{
+"name": "Косые скручивания на наклонной скамье",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Decline_Oblique_Crunch"
+},
+{
+"name": "Косые скручивания на полу",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Oblique_Crunches_-_On_The_Floor"
+},
+{
+"name": "Наклоны в сторону с верхним блоком",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "One-Arm_High-Pulley_Cable_Side_Bends"
+},
+{
+"name": "Наклоны в сторону с гантелью",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Side_Bend"
+},
+{
+"name": "Наклоны в сторону со штангой",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Side_Bend"
+},
+{
+"name": "Обратные скручивания",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Reverse_Crunch"
+},
+{
+"name": "Обратные скручивания на наклонной скамье",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Decline_Reverse_Crunch"
+},
+{
+"name": "Обратные скручивания с нижним блоком",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Reverse_Crunch"
+},
+{
+"name": "Планка",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Plank"
+},
+{
+"name": "Подъём коленей в упоре на брусьях",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Другое",
+"kind": "reps",
+"source": "Knee_Hip_Raise_On_Parallel_Bars"
+},
+{
+"name": "Подъём корпуса",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Sit-Up"
+},
+{
+"name": "Подъём корпуса с жимом блина",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Press_Sit-Up"
+},
+{
+"name": "Подъём ног в висе",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Hanging_Leg_Raise"
+},
+{
+"name": "Подъём ног лёжа на скамье",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Flat_Bench_Lying_Leg_Raise"
+},
+{
+"name": "Подъём таза в Смите",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_Hip_Raise"
+},
+{
+"name": "Ролик для пресса",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "compound",
+"equipment": "Другое",
+"kind": "reps",
+"source": "Ab_Roller"
+},
+{
+"name": "Русские скручивания",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Russian_Twist"
+},
+{
+"name": "Русские скручивания на блоке",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Russian_Twists"
+},
+{
+"name": "Скручивания",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Crunches"
+},
+{
+"name": "Скручивания в тренажёре",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Ab_Crunch_Machine"
+},
+{
+"name": "Скручивания на блоке",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Crunch"
+},
+{
+"name": "Скручивания на блоке на коленях с поворотом",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists"
+},
+{
+"name": "Скручивания на блоке сидя",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Seated_Crunch"
+},
+{
+"name": "Скручивания на скамье с отрицательным наклоном",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Decline_Crunch"
+},
+{
+"name": "Скручивания с канатом на коленях",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Rope_Crunch"
+},
+{
+"name": "Скручивания с канатом стоя",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Standing_Rope_Crunch"
+},
+{
+"name": "Скручивания с руками за головой вверх",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Crunch_-_Hands_Overhead"
+},
+{
+"name": "Скручивания сидя с грифом",
+"group": "Пресс",
+"muscle": "Пресс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Seated_Barbell_Twist"
+},
+{
+"name": "Австралийские подтягивания",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Другое",
+"kind": "reps",
+"source": "Inverted_Row"
+},
+{
+"name": "Гиперэкстензия",
+"group": "Спина",
+"muscle": "Поясница",
+"mechanic": "isolation",
+"equipment": "Другое",
+"kind": "reps",
+"source": "Hyperextensions_Back_Extensions"
+},
+{
+"name": "Гиперэкстензия на полу",
+"group": "Спина",
+"muscle": "Поясница",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Hyperextensions_With_No_Hyperextension_Bench"
+},
+{
+"name": "Горизонтальная тяга блока",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Seated_Cable_Rows"
+},
+{
+"name": "Горизонтальная тяга блока одной рукой",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Seated_One-arm_Cable_Pulley_Rows"
+},
+{
+"name": "Горизонтальная тяга блока с возвышения",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Elevated_Cable_Rows"
+},
+{
+"name": "Гуд морнинг на прямых ногах",
+"group": "Спина",
+"muscle": "Поясница",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Stiff_Leg_Barbell_Good_Morning"
+},
+{
+"name": "Наклоны со штангой сидя",
+"group": "Спина",
+"muscle": "Поясница",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Seated_Good_Mornings"
+},
+{
+"name": "Подтягивания",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Pullups"
+},
+{
+"name": "Подтягивания обратным хватом",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Chin-Up"
+},
+{
+"name": "Подтягивания с V-рукоятью",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "V-Bar_Pullup"
+},
+{
+"name": "Подтягивания с отягощением",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Другое",
+"kind": "weight",
+"source": "Weighted_Pull_Ups"
+},
+{
+"name": "Пуловер на верхнем блоке",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Straight-Arm_Pulldown"
+},
+{
+"name": "Пуловер с канатом на верхнем блоке",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Rope_Straight-Arm_Pulldown"
+},
+{
+"name": "Пуловер со штангой",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Bent-Arm_Barbell_Pullover"
+},
+{
+"name": "Разгибания рук с верхнего блока лёжа на наклонной",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Incline_Pushdown"
+},
+{
+"name": "Становая тяга",
+"group": "Спина",
+"muscle": "Поясница",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Deadlift"
+},
+{
+"name": "Становая тяга с дефицитом",
+"group": "Спина",
+"muscle": "Поясница",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Deficit_Deadlift"
+},
+{
+"name": "Тяга Т-грифа",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "T-Bar_Row_with_Handle"
+},
+{
+"name": "Тяга Т-грифа без упора",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Bent_Over_Two-Arm_Long_Bar_Row"
+},
+{
+"name": "Тяга Т-грифа с упором грудью",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Lying_T-Bar_Row"
+},
+{
+"name": "Тяга в наклоне в Смите",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_Bent_Over_Row"
+},
+{
+"name": "Тяга в рычажном тренажёре",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Leverage_Iso_Row"
+},
+{
+"name": "Тяга верхнего блока V-рукоятью",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "V-Bar_Pulldown"
+},
+{
+"name": "Тяга верхнего блока на коленях",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Kneeling_High_Pulley_Row"
+},
+{
+"name": "Тяга верхнего блока обратным хватом",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Underhand_Cable_Pulldowns"
+},
+{
+"name": "Тяга верхнего блока одной рукой",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "One_Arm_Lat_Pulldown"
+},
+{
+"name": "Тяга верхнего блока одной рукой на коленях",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Kneeling_Single-Arm_High_Pulley_Row"
+},
+{
+"name": "Тяга верхнего блока одной рукой с полной амплитудой",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Full_Range-Of-Motion_Lat_Pulldown"
+},
+{
+"name": "Тяга верхнего блока узким хватом",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Close-Grip_Front_Lat_Pulldown"
+},
+{
+"name": "Тяга верхнего блока широким хватом",
+"group": "Спина",
+"muscle": "Широчайшие",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Wide-Grip_Lat_Pulldown"
+},
+{
+"name": "Тяга гантелей в наклоне",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Bent_Over_Two-Dumbbell_Row"
+},
+{
+"name": "Тяга гантелей в наклоне нейтральным хватом",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Bent_Over_Two-Dumbbell_Row_With_Palms_In"
+},
+{
+"name": "Тяга гантелей к подбородку",
+"group": "Спина",
+"muscle": "Трапеции",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_Dumbbell_Upright_Row"
+},
+{
+"name": "Тяга гантелей лёжа на наклонной",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Incline_Row"
+},
+{
+"name": "Тяга гантели одной рукой",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "One-Arm_Dumbbell_Row"
+},
+{
+"name": "Тяга грифа одной рукой (лэндмайн)",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "One-Arm_Long_Bar_Row"
+},
+{
+"name": "Тяга грифа одной рукой в наклоне",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Bent_Over_One-Arm_Long_Bar_Row"
+},
+{
+"name": "Тяга к подбородку в Смите",
+"group": "Спина",
+"muscle": "Трапеции",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_Upright_Row"
+},
+{
+"name": "Тяга к подбородку с нижнего блока",
+"group": "Спина",
+"muscle": "Трапеции",
+"mechanic": "compound",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Upright_Cable_Row"
+},
+{
+"name": "Тяга на петлях лёжа",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Другое",
+"kind": "reps",
+"source": "Inverted_Row_with_Straps"
+},
+{
+"name": "Тяга с плинтов (рэк-пулл)",
+"group": "Спина",
+"muscle": "Поясница",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Rack_Pulls"
+},
+{
+"name": "Тяга сверху в рычажном тренажёре",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Leverage_High_Row"
+},
+{
+"name": "Тяга штанги в наклоне",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Bent_Over_Barbell_Row"
+},
+{
+"name": "Тяга штанги в наклоне обратным хватом",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Reverse_Grip_Bent-Over_Rows"
+},
+{
+"name": "Тяга штанги лёжа на наклонной",
+"group": "Спина",
+"muscle": "Середина спины",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Incline_Bench_Pull"
+},
+{
+"name": "Шраги в Смите сзади",
+"group": "Спина",
+"muscle": "Трапеции",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_Behind_the_Back_Shrug"
+},
+{
+"name": "Шраги в рычажном тренажёре",
+"group": "Спина",
+"muscle": "Трапеции",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Leverage_Shrug"
+},
+{
+"name": "Шраги на нижнем блоке",
+"group": "Спина",
+"muscle": "Трапеции",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Shrugs"
+},
+{
+"name": "Шраги с гантелями",
+"group": "Спина",
+"muscle": "Трапеции",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Shrug"
+},
+{
+"name": "Шраги со штангой",
+"group": "Спина",
+"muscle": "Трапеции",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Shrug"
+},
+{
+"name": "Шраги со штангой сзади",
+"group": "Спина",
+"muscle": "Трапеции",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Barbell_Shrug_Behind_The_Back"
+},
+{
+"name": "Жим EZ-грифа лёжа узким хватом",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "EZ-гриф",
+"kind": "weight",
+"source": "Close-Grip_EZ-Bar_Press"
+},
+{
+"name": "Жим гантелей вместе (узкий)",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Close-Grip_Dumbbell_Press"
+},
+{
+"name": "Жим гантелей лёжа на полу",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Floor_Press"
+},
+{
+"name": "Жим гантели одной рукой лёжа на полу",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "One_Arm_Floor_Press"
+},
+{
+"name": "Жим лёжа пауэрлифтерский",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Bench_Press_-_Powerlifting"
+},
+{
+"name": "Жим узким хватом в Смите",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Smith_Machine_Close-Grip_Bench_Press"
+},
+{
+"name": "Жим штанги лёжа на полу",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Floor_Press"
+},
+{
+"name": "Жим штанги лёжа обратным хватом",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Reverse_Triceps_Bench_Press"
+},
+{
+"name": "Жим штанги лёжа узким хватом",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Close-Grip_Barbell_Bench_Press"
+},
+{
+"name": "Отжимания в тренажёре",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Dip_Machine"
+},
+{
+"name": "Отжимания на брусьях на трицепс",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Dips_-_Triceps_Version"
+},
+{
+"name": "Отжимания на кольцах",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Другое",
+"kind": "reps",
+"source": "Ring_Dips"
+},
+{
+"name": "Отжимания от возвышения узким хватом",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Incline_Push-Up_Close-Grip"
+},
+{
+"name": "Отжимания от скамьи",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Bench_Dips"
+},
+{
+"name": "Отжимания от скамьи с весом",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Другое",
+"kind": "weight",
+"source": "Weighted_Bench_Dip"
+},
+{
+"name": "Отжимания узким хватом",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Свой вес",
+"kind": "reps",
+"source": "Push-Ups_-_Close_Triceps_Position"
+},
+{
+"name": "Разгибание гантели в наклоне сидя одной рукой",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension"
+},
+{
+"name": "Разгибание гантели из-за головы",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_Dumbbell_Triceps_Extension"
+},
+{
+"name": "Разгибание гантели из-за головы одной рукой",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_One-Arm_Triceps_Extension"
+},
+{
+"name": "Разгибание гантели из-за головы сидя",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Seated_Triceps_Press"
+},
+{
+"name": "Разгибание гантели из-за головы стоя одной рукой",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_One-Arm_Dumbbell_Triceps_Extension"
+},
+{
+"name": "Разгибание гантели лёжа одной рукой (пронация)",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "One_Arm_Pronated_Dumbbell_Triceps_Extension"
+},
+{
+"name": "Разгибание гантели лёжа одной рукой (супинация)",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "One_Arm_Supinated_Dumbbell_Triceps_Extension"
+},
+{
+"name": "Разгибание из-за головы с нижнего блока одной рукой",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Standing_Low-Pulley_One-Arm_Triceps_Extension"
+},
+{
+"name": "Разгибание руки на блоке одной рукой",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_One_Arm_Tricep_Extension"
+},
+{
+"name": "Разгибания в наклоне",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension"
+},
+{
+"name": "Разгибания в наклоне двумя руками",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension"
+},
+{
+"name": "Разгибания в наклоне с гантелью (кикбэк)",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Tricep_Dumbbell_Kickback"
+},
+{
+"name": "Разгибания в тренажёре",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Тренажёр",
+"kind": "weight",
+"source": "Machine_Triceps_Extension"
+},
+{
+"name": "Разгибания гантелей в наклоне сидя",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension"
+},
+{
+"name": "Разгибания на блоке обратным хватом",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Reverse_Grip_Triceps_Pushdown"
+},
+{
+"name": "Разгибания с V-рукоятью",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Triceps_Pushdown_-_V-Bar_Attachment"
+},
+{
+"name": "Разгибания с канатом вниз",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Triceps_Pushdown_-_Rope_Attachment"
+},
+{
+"name": "Разгибания с канатом из-за головы",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Triceps_Overhead_Extension_with_Rope"
+},
+{
+"name": "Разгибания с канатом из-за головы сидя",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Rope_Overhead_Triceps_Extension"
+},
+{
+"name": "Разгибания с нижнего блока из-за головы",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Low_Cable_Triceps_Extension"
+},
+{
+"name": "Разгибания с прямой рукоятью",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Triceps_Pushdown"
+},
+{
+"name": "Французский жим",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "EZ-гриф",
+"kind": "weight",
+"source": "EZ-Bar_Skullcrusher"
+},
+{
+"name": "Французский жим EZ-грифа головой вниз",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Decline_EZ_Bar_Triceps_Extension"
+},
+{
+"name": "Французский жим гантелей головой вниз",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Decline_Dumbbell_Triceps_Extension"
+},
+{
+"name": "Французский жим гантелей лёжа",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Dumbbell_Tricep_Extension_-Pronated_Grip"
+},
+{
+"name": "Французский жим гантелей нейтральным хватом",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Гантели",
+"kind": "weight",
+"source": "Lying_Dumbbell_Tricep_Extension"
+},
+{
+"name": "Французский жим за голову лёжа",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head"
+},
+{
+"name": "Французский жим к подбородку",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "EZ-гриф",
+"kind": "weight",
+"source": "Lying_Close-Grip_Barbell_Triceps_Press_To_Chin"
+},
+{
+"name": "Французский жим на наклонной",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Incline_Barbell_Triceps_Extension"
+},
+{
+"name": "Французский жим на скамье с отрицательным наклоном",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "compound",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Decline_Close-Grip_Bench_To_Skull_Crusher"
+},
+{
+"name": "Французский жим с блока на коленях",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Kneeling_Cable_Triceps_Extension"
+},
+{
+"name": "Французский жим с блока на наклонной",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Incline_Triceps_Extension"
+},
+{
+"name": "Французский жим с нижнего блока лёжа",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Блок",
+"kind": "weight",
+"source": "Cable_Lying_Triceps_Extension"
+},
+{
+"name": "Французский жим стоя",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "Штанга",
+"kind": "weight",
+"source": "Standing_Overhead_Barbell_Triceps_Extension"
+},
+{
+"name": "Французский жим штанги лёжа",
+"group": "Трицепс",
+"muscle": "Трицепс",
+"mechanic": "isolation",
+"equipment": "EZ-гриф",
+"kind": "weight",
+"source": "Lying_Triceps_Press"
+}
+]

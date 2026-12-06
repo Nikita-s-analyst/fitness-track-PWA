@@ -15,6 +15,12 @@ struct WorkoutSummary {
     let records: [String]
 }
 
+struct TemplateChange {
+    let templateName: String
+    let lines: [String]
+    let draft: TemplateDraft
+}
+
 struct TemplateDraft: Identifiable {
     let id = UUID()
     var template: WorkoutTemplate?
@@ -99,6 +105,7 @@ enum WorkoutService {
                 ctx.insert(item)
                 item.exercise = ex
                 item.workout = w
+                item.sourcePosition = i
                 for k in 0..<max(1, x.sets) {
                     let s = WorkoutSet(index: k)
                     ctx.insert(s)
@@ -159,8 +166,50 @@ enum WorkoutService {
     }
 
     static func removeItem(_ item: WorkoutExercise, in ctx: ModelContext) {
+        if let p = item.sourcePosition, let w = item.workout { w.removedPositions.append(p) }
         ctx.delete(item)
         save(ctx)
+    }
+
+    /// Замена упражнения в текущей тренировке: место и число подходов сохраняются, введённое очищается
+    static func replace(_ item: WorkoutExercise, with ex: Exercise, in ctx: ModelContext) {
+        guard let w = item.workout, ex.persistentModelID != item.exercise?.persistentModelID else { return }
+        if w.items.contains(where: { $0.exercise?.persistentModelID == ex.persistentModelID }) { return }
+        item.exercise = ex
+        for s in item.sets { s.weight = nil; s.reps = nil; s.done = false }
+        save(ctx)
+    }
+
+    // MARK: изменения программы по ходу тренировки
+
+    /// Что поменялось относительно шаблона; nil — ничего (или тренировка без шаблона)
+    static func templateChange(for w: Workout) -> TemplateChange? {
+        guard let t = w.template else { return nil }
+        let tItems = t.sortedItems
+        let items = w.sortedItems
+        var lines: [String] = []
+        var draft = TemplateDraft(t)
+        draft.items = []
+        for item in items {
+            guard let ex = item.exercise else { continue }
+            if let p = item.sourcePosition, p < tItems.count {
+                let src = tItems[p]
+                if src.exercise?.persistentModelID != ex.persistentModelID {
+                    lines.append("\(src.exercise?.name ?? "?") → \(ex.name)")
+                }
+                draft.items.append(DraftItem(exercise: ex, sets: src.sets, ranges: src.ranges))
+            } else {
+                lines.append("+ \(ex.name)")
+                draft.items.append(DraftItem(exercise: ex, sets: max(1, item.sets.count)))
+            }
+        }
+        for p in w.removedPositions.sorted() where p < tItems.count {
+            lines.append("− \(tItems[p].exercise?.name ?? "?")")
+        }
+        let order = items.compactMap(\.sourcePosition)
+        if order != order.sorted() { lines.append("Изменён порядок упражнений") }
+        guard !lines.isEmpty, !draft.items.isEmpty else { return nil }
+        return TemplateChange(templateName: t.name, lines: lines, draft: draft)
     }
 
     static func move(_ item: WorkoutExercise, by delta: Int, in ctx: ModelContext) {

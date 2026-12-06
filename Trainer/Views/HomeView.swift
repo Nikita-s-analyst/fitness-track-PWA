@@ -10,6 +10,7 @@ struct HomeView: View {
     @State private var path = NavigationPath()
     @State private var editing: TemplateDraft?
     @State private var toast: String?
+    @State private var searchDemo = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -53,6 +54,7 @@ struct HomeView: View {
                 ExerciseHistoryView(exercise: e)
             }
             .sheet(item: $editing) { d in TemplateEditorView(draft: d) }
+            .sheet(isPresented: $searchDemo) { ExercisePickerView(initialQuery: "пресс") { _ in } }
             .overlay(alignment: .top) { ToastView(text: $toast) }
             .onAppear(perform: applyLaunchScreen)
         }
@@ -68,6 +70,7 @@ struct HomeView: View {
         guard path.isEmpty, let first = templates.first else { return }
         switch LaunchArgs.screen {
         case "editor": if editing == nil { editing = TemplateDraft(first) }
+        case "search": searchDemo = true
         case "detail": period = .heavy; path.append(first)
         case "history":
             period = .heavy

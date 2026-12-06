@@ -33,4 +33,7 @@ shoot 8-weight -screen metric
 shoot 9-bodyfat -screen bodyfat
 shoot 10-measure -screen measure
 shoot 11-settings -screen settings
+shoot 12-search -screen search
+shoot 13-replace -screen replace
+shoot 14-change -screen change
 ls -la shots

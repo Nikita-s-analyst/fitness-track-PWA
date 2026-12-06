@@ -30,6 +30,7 @@ struct TrainerApp: App {
         }
         let ctx = container.mainContext
         Seed.seedIfNeeded(ctx)
+        Catalog.sync(ctx, force: LaunchArgs.isUITest)
         if LaunchArgs.demo && !Seed.hasDemo(ctx) { Seed.addDemo(ctx) }
     }
 
@@ -50,6 +51,7 @@ struct RootView: View {
     @State private var showWorkout = false
     @State private var pendingEnd: (WorkoutEnd, Workout)?
     @State private var summary: Workout?
+    @State private var change: TemplateChange?
 
     var body: some View {
         TabView(selection: $tab) {
@@ -72,7 +74,7 @@ struct RootView: View {
                 }
             }
         }
-        .sheet(item: $summary) { w in SummaryView(workout: w) }
+        .sheet(item: $summary, onDismiss: { change = nil }) { w in SummaryView(workout: w, change: change) }
         .onAppear(perform: applyLaunchScreen)
     }
 
@@ -82,6 +84,7 @@ struct RootView: View {
         pendingEnd = nil
         switch end {
         case .finish:
+            change = WorkoutService.templateChange(for: w)   // до finish: он удаляет пустые упражнения
             WorkoutService.finish(w, in: ctx)
             summary = w
         case .cancel:
@@ -93,7 +96,20 @@ struct RootView: View {
         switch LaunchArgs.screen {
         case "profile", "metric", "bodyfat", "measure": tab = 1
         case "settings": tab = 2
-        case "workout":
+        case "change":
+            let t = (try? ctx.fetch(FetchDescriptor<WorkoutTemplate>(sortBy: [SortDescriptor(\.position)])))?.first
+            let w = WorkoutService.start(template: t, period: .medium, in: ctx, at: .now.addingTimeInterval(-65 * 60))
+            let all = (try? ctx.fetch(FetchDescriptor<Exercise>())) ?? []
+            if let first = w.sortedItems.first, let hammer = all.first(where: { $0.name == "Жим в тренажёре (Хаммер)" }) {
+                WorkoutService.replace(first, with: hammer, in: ctx)
+            }
+            if let last = w.sortedItems.last { WorkoutService.removeItem(last, in: ctx) }
+            if let shrug = all.first(where: { $0.name == "Шраги с гантелями" }) { WorkoutService.addExercise(shrug, to: w, in: ctx) }
+            for item in w.sortedItems { for s in item.sortedSets { s.weight = 20; s.reps = 10; s.done = true } }
+            change = WorkoutService.templateChange(for: w)
+            WorkoutService.finish(w, in: ctx)
+            summary = w
+        case "workout", "replace":
             let t = (try? ctx.fetch(FetchDescriptor<WorkoutTemplate>(sortBy: [SortDescriptor(\.position)])))?.first
             let w = WorkoutService.start(template: t, period: .heavy, in: ctx, at: .now.addingTimeInterval(-23 * 60 - 14))
             // пара отмеченных подходов для наглядности

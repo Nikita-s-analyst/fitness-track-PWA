@@ -432,6 +432,130 @@ final class TrainerTests: XCTestCase {
         XCTAssertFalse(Seed.hasDemo(ctx))
     }
 
+    // MARK: справочник, поиск, замена
+
+    private func syncCatalog() { Catalog.sync(ctx, force: true) }
+    private func allEx() throws -> [Exercise] { try ctx.fetch(FetchDescriptor<Exercise>()) }
+
+    func testCatalogSyncAddsWithoutDuplicatesAndFillsSeed() throws {
+        let catalog = Catalog.load()
+        XCTAssertGreaterThan(catalog.count, 300, "справочник лежит в приложении")
+        syncCatalog(); syncCatalog()
+        let all = try allEx()
+        let names = all.map { normalizedName($0.name) }
+        XCTAssertEqual(names.count, Set(names).count, "нет дублей")
+        let seedNames = Set(Seed.library.map { normalizedName($0.0) })
+        let catNames = Set(catalog.map { normalizedName($0.name) })
+        XCTAssertEqual(all.count, seedNames.union(catNames).count)
+        let bench = try exercise("Жим гантелей лёжа")
+        XCTAssertEqual(bench.muscle, "Грудь", "упражнения программы получили данные справочника")
+        XCTAssertEqual(bench.mechanic, "compound")
+        XCTAssertEqual(try exercise("Подтягивания").kind, .reps, "вид существующего не меняется")
+    }
+
+    func testSearchByWordsAnyOrderPrefixAndRanking() throws {
+        syncCatalog()
+        let all = try allEx()
+        let r = ExerciseSearch.rank("жим гантел", in: all)
+        XCTAssertFalse(r.isEmpty)
+        let top = r.prefix(5).map(\.name)
+        XCTAssertTrue(top.allSatisfy { normalizedName($0).contains("жим") && normalizedName($0).contains("гантел") }, "сверху — где совпали все слова: \(top)")
+        XCTAssertTrue(r.contains { $0.name == "Жим штанги лёжа" }, "совпадение одного слова тоже в выдаче")
+        let iAll = try XCTUnwrap(r.firstIndex { $0.name == "Жим гантелей лёжа" })
+        let iOne = try XCTUnwrap(r.firstIndex { $0.name == "Жим штанги лёжа" })
+        XCTAssertLessThan(iAll, iOne)
+        XCTAssertEqual(ExerciseSearch.rank("ГАНТЕЛЕЙ ЖИМ", in: all).first.map { normalizedName($0.name).contains("гантел") }, true, "порядок слов и регистр не важны")
+        XCTAssertTrue(ExerciseSearch.rank("лежа", in: all).contains { $0.name == "Жим гантелей лёжа" }, "ё = е")
+        XCTAssertTrue(ExerciseSearch.rank("блок", in: all).allSatisfy { normalizedName($0.name).contains("блок") || normalizedName($0.group).hasPrefix("блок") })
+        XCTAssertTrue(ExerciseSearch.rank("абракадабра", in: all).isEmpty)
+    }
+
+    func testSearchByGroupReturnsWholeGroup() throws {
+        syncCatalog()
+        let all = try allEx()
+        let abs = all.filter { $0.group == "Пресс" }
+        let r = ExerciseSearch.rank("Пресс", in: all)
+        XCTAssertTrue(Set(abs.map(\.persistentModelID)).isSubset(of: Set(r.map(\.persistentModelID))), "все упражнения группы «Пресс»")
+        XCTAssertTrue(r.contains { $0.name == "Подъём ног в висе" }, "даже без слова «пресс» в названии")
+        let back = ExerciseSearch.rank("спина", in: all)
+        XCTAssertTrue(back.contains { $0.name == "Тяга гантели одной рукой" })
+    }
+
+    func testAnalogsSameMuscleRankedByTypeAndEquipment() throws {
+        syncCatalog()
+        let all = try allEx()
+        let bench = try exercise("Жим гантелей лёжа")
+        let a = Catalog.analogs(for: bench, among: all, used: [])
+        XCTAssertFalse(a.isEmpty)
+        XCTAssertTrue(a.allSatisfy { $0.muscle == "Грудь" })
+        XCTAssertFalse(a.contains { $0.persistentModelID == bench.persistentModelID })
+        XCTAssertEqual(a.first?.mechanic, "compound", "сначала того же типа: база вместо базы")
+        let lateral = try exercise("Махи гантелями в стороны")
+        XCTAssertTrue(Catalog.analogs(for: lateral, among: all, used: []).allSatisfy { $0.muscle == "Дельты" })
+    }
+
+    func testReplaceKeepsSlotAndClearsInput() throws {
+        syncCatalog()
+        let w = WorkoutService.start(template: try templates()[0], period: .medium, in: ctx)
+        let item = w.sortedItems[0]
+        item.sortedSets[0].weight = 20; item.sortedSets[0].reps = 10; item.sortedSets[0].done = true
+        let n = item.sets.count
+        WorkoutService.replace(item, with: try exercise("Жим в тренажёре (Хаммер)"), in: ctx)
+        XCTAssertEqual(w.sortedItems[0].exercise?.name, "Жим в тренажёре (Хаммер)")
+        XCTAssertEqual(item.sets.count, n)
+        XCTAssertTrue(item.sets.allSatisfy { !$0.done && $0.weight == nil })
+        // на упражнение, которое уже есть в тренировке, не меняем
+        let second = w.sortedItems[1].exercise!
+        WorkoutService.replace(item, with: second, in: ctx)
+        XCTAssertEqual(w.sortedItems[0].exercise?.name, "Жим в тренажёре (Хаммер)")
+    }
+
+    func testTemplateChangeDetectsReplaceAddRemoveAndApplies() throws {
+        syncCatalog()
+        let t = try templates()[0]
+        let before = t.sortedItems
+        let w = WorkoutService.start(template: t, period: .medium, in: ctx)
+        XCTAssertNil(WorkoutService.templateChange(for: w), "без изменений — окна нет")
+        WorkoutService.addSet(to: w.sortedItems[0], in: ctx)
+        XCTAssertNil(WorkoutService.templateChange(for: w), "лишний подход — не изменение программы")
+
+        WorkoutService.replace(w.sortedItems[0], with: try exercise("Жим в тренажёре (Хаммер)"), in: ctx)
+        WorkoutService.removeItem(w.sortedItems.last!, in: ctx)
+        WorkoutService.addExercise(try exercise("Шраги с гантелями"), to: w, in: ctx)
+        let c = try XCTUnwrap(WorkoutService.templateChange(for: w))
+        XCTAssertTrue(c.lines.contains("Жим гантелей лёжа → Жим в тренажёре (Хаммер)"))
+        XCTAssertTrue(c.lines.contains("+ Шраги с гантелями"))
+        XCTAssertTrue(c.lines.contains("− Скручивания на блоке"))
+        XCTAssertFalse(c.lines.contains("Изменён порядок упражнений"))
+
+        // завершение удаляет пустые упражнения — изменение считаем до него
+        w.sortedItems[0].sortedSets[0].weight = 60; w.sortedItems[0].sortedSets[0].reps = 10; w.sortedItems[0].sortedSets[0].done = true
+        WorkoutService.finish(w, in: ctx)
+        WorkoutService.saveTemplate(c.draft, in: ctx)
+        let after = t.sortedItems
+        XCTAssertEqual(after.count, before.count, "−1 +1")
+        XCTAssertEqual(after[0].exercise?.name, "Жим в тренажёре (Хаммер)")
+        XCTAssertEqual(after[0].sets, before[0].sets, "замена берёт подходы заменённого")
+        XCTAssertEqual(after[0].ranges, before[0].ranges, "и его диапазоны по периодам")
+        XCTAssertEqual(after.last?.exercise?.name, "Шраги с гантелями")
+        XCTAssertEqual(after.last?.range(for: .heavy), RepRange(min: 6, max: 8), "добавленное — диапазоны по умолчанию")
+        XCTAssertFalse(after.contains { $0.exercise?.name == "Скручивания на блоке" })
+    }
+
+    func testTemplateChangeDetectsReorder() throws {
+        let w = WorkoutService.start(template: try templates()[0], period: .light, in: ctx)
+        WorkoutService.move(w.sortedItems[0], by: 1, in: ctx)
+        let c = try XCTUnwrap(WorkoutService.templateChange(for: w))
+        XCTAssertEqual(c.lines, ["Изменён порядок упражнений"])
+        XCTAssertEqual(c.draft.items[0].exercise.name, "Тяга в рычажном тренажёре")
+    }
+
+    func testFreeWorkoutHasNoTemplateChange() throws {
+        let w = WorkoutService.start(template: nil, period: .light, in: ctx)
+        WorkoutService.addExercise(try exercise("Подтягивания"), to: w, in: ctx)
+        XCTAssertNil(WorkoutService.templateChange(for: w))
+    }
+
     func testNumberParsing() {
         XCTAssertEqual(SetRow.parse("27,5"), 27.5)
         XCTAssertEqual(SetRow.parse("30"), 30)

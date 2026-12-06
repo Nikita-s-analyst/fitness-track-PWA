@@ -38,6 +38,10 @@ final class Exercise {
     var name: String
     var group: String
     var kindRaw: String
+    // из справочника: основная мышца, тип (compound/isolation), оборудование — для подбора аналогов
+    var muscle: String?
+    var mechanic: String?
+    var equipment: String?
     @Relationship(deleteRule: .nullify, inverse: \TemplateExercise.exercise) var templateItems: [TemplateExercise] = []
     @Relationship(deleteRule: .nullify, inverse: \WorkoutExercise.exercise) var workoutItems: [WorkoutExercise] = []
 
@@ -120,6 +124,8 @@ final class Workout {
     var finishedAt: Date?
     var weekType: String?      // период: light / medium / heavy
     var isDemo: Bool = false
+    /// позиции упражнений шаблона, убранных из этой тренировки
+    var removedPositions: [Int] = []
     var template: WorkoutTemplate?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutExercise.workout) var items: [WorkoutExercise] = []
 
@@ -141,6 +147,8 @@ final class WorkoutExercise {
     var position: Int
     var repMin: Int
     var repMax: Int
+    /// позиция в шаблоне, из которой пришло упражнение (nil — добавлено по ходу тренировки)
+    var sourcePosition: Int?
     var exercise: Exercise?
     var workout: Workout?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSet.item) var sets: [WorkoutSet] = []

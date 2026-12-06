@@ -45,6 +45,7 @@ struct HistoryView: View {
             }
         }
         .environment(\.editMode, $editMode)
+        .navigationBarBackButtonHidden(editMode.isEditing)
         .scrollContentBackground(.hidden)
         .background { AppBackground() }
         .navigationTitle("История")
@@ -57,11 +58,12 @@ struct HistoryView: View {
                 }
             }
             if editMode.isEditing {
-                ToolbarItem(placement: .bottomBar) {
+                // наверху, а не в нижней панели: снизу её перекрывает таб-бар
+                ToolbarItem(placement: .topBarLeading) {
                     Button(role: .destructive) {
                         askDelete(workouts.filter { selection.contains($0.persistentModelID) })
                     } label: {
-                        Text(selection.isEmpty ? "Выбери тренировки" : "Удалить (\(selection.count))")
+                        Text(selection.isEmpty ? "Удалить" : "Удалить (\(selection.count))")
                     }
                     .disabled(selection.isEmpty)
                     .accessibilityIdentifier("deleteSelected")

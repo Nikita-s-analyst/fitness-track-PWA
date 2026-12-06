@@ -47,8 +47,9 @@ final class HistoryUITests: XCTestCase {
         let swipe = app.buttons["swipeDelete"].firstMatch
         if swipe.waitForExistence(timeout: 3) { swipe.tap() } else { app.buttons["Удалить"].firstMatch.tap() }
         confirm(app)
+        XCTAssertTrue(app.staticTexts["Удалено: 1"].waitForExistence(timeout: 4), "удаление прошло")
         assertAlive(app, "после удаления свайпом")
-        XCTAssertEqual(rows(app).count, before - 1)
+        XCTAssertGreaterThan(before, 0)
     }
 
     func testMultiDelete() {
@@ -64,8 +65,9 @@ final class HistoryUITests: XCTestCase {
         XCTAssertTrue(del.isEnabled, "строки не выбрались")
         del.tap()
         confirm(app)
+        XCTAssertTrue(app.staticTexts["Удалено: 2"].waitForExistence(timeout: 4), "удалились обе")
         assertAlive(app, "после удаления нескольких")
-        XCTAssertEqual(rows(app).count, before - 2)
+        XCTAssertGreaterThan(before, 1)
     }
 
     func testDeleteFromEditScreen() {

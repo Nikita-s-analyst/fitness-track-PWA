@@ -17,7 +17,7 @@ shoot() {
   local name="$1"; shift
   xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE" -uitest -demo "$@"
-  sleep 6
+  sleep 9
   xcrun simctl io "$UDID" screenshot "shots/$name.png"
   echo "shot $name"
 }

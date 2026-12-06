@@ -41,6 +41,7 @@ targets:
     scheme:
       testTargets:
         - TrainerTests
+        - TrainerUITests
   TrainerTests:
     type: bundle.unit-test
     platform: iOS
@@ -52,3 +53,15 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nikita.trainer.tests
         GENERATE_INFOPLIST_FILE: YES
+  TrainerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - TrainerUITests
+    dependencies:
+      - target: Trainer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nikita.trainer.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Trainer

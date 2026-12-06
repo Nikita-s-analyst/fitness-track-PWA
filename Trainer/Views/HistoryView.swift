@@ -8,12 +8,15 @@ struct HistoryView: View {
     private var workouts: [Workout]
     @State private var selection = Set<PersistentIdentifier>()
     @State private var editMode: EditMode = .inactive
-    @State private var pendingDelete: [Workout] = []
+    // храним только id и готовый заголовок: после удаления к самим записям обращаться нельзя
+    @State private var pendingDelete: [PersistentIdentifier] = []
+    @State private var pendingTitle = ""
     @State private var toast: String?
 
     private var months: [(title: String, items: [Workout])] {
         let cal = Calendar.current
-        let groups = Dictionary(grouping: workouts) { cal.dateInterval(of: .month, for: $0.startedAt)?.start ?? $0.startedAt }
+        let alive = workouts.filter { !$0.isDeleted && $0.modelContext != nil }
+        let groups = Dictionary(grouping: alive) { cal.dateInterval(of: .month, for: $0.startedAt)?.start ?? $0.startedAt }
         return groups.keys.sorted(by: >).map { key in
             (key.formatted(.dateTime.month(.wide).year().locale(Fmt.ru)).capitalized, groups[key] ?? [])
         }
@@ -32,8 +35,10 @@ struct HistoryView: View {
                             HistoryRow(workout: w)
                         }
                         .tag(w.persistentModelID)
+                        .accessibilityIdentifier("historyRow")
                         .swipeActions(edge: .trailing) {
-                            Button("Удалить", systemImage: "trash", role: .destructive) { pendingDelete = [w] }
+                            Button("Удалить", systemImage: "trash", role: .destructive) { askDelete([w]) }
+                                .accessibilityIdentifier("swipeDelete")
                         }
                     }
                 }
@@ -54,36 +59,43 @@ struct HistoryView: View {
             if editMode.isEditing {
                 ToolbarItem(placement: .bottomBar) {
                     Button(role: .destructive) {
-                        pendingDelete = workouts.filter { selection.contains($0.persistentModelID) }
+                        askDelete(workouts.filter { selection.contains($0.persistentModelID) })
                     } label: {
                         Text(selection.isEmpty ? "Выбери тренировки" : "Удалить (\(selection.count))")
                     }
                     .disabled(selection.isEmpty)
+                    .accessibilityIdentifier("deleteSelected")
                 }
             }
         }
-        .confirmationDialog(deleteTitle, isPresented: Binding(get: { !pendingDelete.isEmpty }, set: { if !$0 { pendingDelete = [] } }),
+        .confirmationDialog(pendingTitle, isPresented: Binding(get: { !pendingDelete.isEmpty }, set: { if !$0 { pendingDelete = [] } }),
                             titleVisibility: .visible) {
-            Button("Удалить", role: .destructive) {
-                let n = pendingDelete.count
-                withAnimation { for w in pendingDelete { ctx.delete(w) } }
-                WorkoutService.save(ctx)
-                pendingDelete = []
-                selection.removeAll()
-                editMode = .inactive
-                toast = "Удалено: \(n)"
-            }
+            Button("Удалить", role: .destructive) { performDelete() }
+                .accessibilityIdentifier("confirmDelete")
         } message: {
             Text("Это нельзя отменить. «Прошлый раз» и графики пересчитаются.")
         }
         .overlay(alignment: .top) { ToastView(text: $toast) }
     }
 
-    private var deleteTitle: String {
-        if pendingDelete.count == 1, let w = pendingDelete.first {
-            return "Удалить тренировку от \(Fmt.day(w.startedAt))?"
+    private func askDelete(_ ws: [Workout]) {
+        guard !ws.isEmpty else { return }
+        pendingTitle = ws.count == 1
+            ? "Удалить тренировку от \(Fmt.day(ws[0].startedAt))?"
+            : "Удалить \(ws.count) \(Fmt.plural(ws.count, "тренировку", "тренировки", "тренировок"))?"
+        pendingDelete = ws.map(\.persistentModelID)
+    }
+
+    /// Сначала убираем выбор и диалог, удаляем — на следующем такте, когда экран уже не держит эти записи
+    private func performDelete() {
+        let ids = pendingDelete
+        pendingDelete = []
+        selection.removeAll()
+        editMode = .inactive
+        DispatchQueue.main.async {
+            WorkoutService.deleteWorkouts(ids, in: ctx)
+            toast = "Удалено: \(ids.count)"
         }
-        return "Удалить \(pendingDelete.count) \(Fmt.plural(pendingDelete.count, "тренировку", "тренировки", "тренировок"))?"
     }
 }
 
@@ -95,6 +107,11 @@ enum HistoryRoute: Hashable {
 struct HistoryRow: View {
     let workout: Workout
     var body: some View {
+        if workout.isDeleted || workout.modelContext == nil { EmptyView() } else { row }
+    }
+
+    @ViewBuilder
+    private var row: some View {
         let n = workout.completedSets.count
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
@@ -127,9 +144,18 @@ struct WorkoutEditView: View {
     @Environment(\.dismiss) private var dismiss
     let id: PersistentIdentifier
     @State private var confirmDelete = false
+    @State private var deleting = false
+
+    /// Ищем запросом, а не model(for:): для удалённой записи вернётся пусто, а не «битый» объект
+    private var workout: Workout? {
+        guard !deleting else { return nil }
+        var d = FetchDescriptor<Workout>(predicate: #Predicate { $0.persistentModelID == id })
+        d.fetchLimit = 1
+        return (try? ctx.fetch(d))?.first
+    }
 
     var body: some View {
-        if let w = ctx.model(for: id) as? Workout, !w.isDeleted {
+        if let w = workout, !w.isDeleted {
             content(w)
         } else {
             ContentUnavailableView("Тренировка удалена", systemImage: "trash")
@@ -172,6 +198,7 @@ struct WorkoutEditView: View {
             }
             Section {
                 Button("Удалить тренировку", role: .destructive) { confirmDelete = true }
+                    .accessibilityIdentifier("deleteWorkout")
             }
         }
         .scrollContentBackground(.hidden)
@@ -181,10 +208,12 @@ struct WorkoutEditView: View {
         .scrollDismissesKeyboard(.interactively)
         .confirmationDialog("Удалить тренировку от \(Fmt.day(w.startedAt))?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Удалить", role: .destructive) {
+                // экран перестаёт читать запись, уходим назад, удаляем после анимации перехода
+                deleting = true
                 dismiss()
-                ctx.delete(w)
-                WorkoutService.save(ctx)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { WorkoutService.deleteWorkouts([id], in: ctx) }
             }
+            .accessibilityIdentifier("confirmDelete")
         } message: { Text("Это нельзя отменить.") }
     }
 }

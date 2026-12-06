@@ -263,6 +263,16 @@ enum WorkoutService {
         return true
     }
 
+    /// Удаление по id: записи берутся заново, уже удалённые пропускаются
+    static func deleteWorkouts(_ ids: [PersistentIdentifier], in ctx: ModelContext) {
+        for id in ids {
+            var d = FetchDescriptor<Workout>(predicate: #Predicate { $0.persistentModelID == id })
+            d.fetchLimit = 1
+            if let w = (try? ctx.fetch(d))?.first { ctx.delete(w) }
+        }
+        save(ctx)
+    }
+
     static func cancel(_ w: Workout, in ctx: ModelContext) {
         ctx.delete(w)
         save(ctx)

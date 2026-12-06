@@ -222,6 +222,8 @@ struct BodyChartView: View {
     private var unit: String {
         switch chart { case .metric(let m): return m.unit; case .derived(let d): return d.unit }
     }
+    /// Единица с пробелом для кг/см и без пробела для %
+    private var unitSuffix: String { unit.isEmpty || unit == "%" ? unit : " " + unit }
     private var digits: Int {
         switch chart { case .metric: return 1; case .derived(let d): return d.digits }
     }
@@ -274,8 +276,8 @@ struct BodyChartView: View {
     private func stats(_ pts: [BodyPoint]) -> some View {
         let last = pts.last!.value, first = pts.first!.value
         return HStack(spacing: 8) {
-            tile(Fmt.num(last, digits: digits) + unit, "сейчас")
-            tile(Fmt.num(first, digits: digits) + unit, "в начале")
+            tile(Fmt.num(last, digits: digits) + unitSuffix, "сейчас")
+            tile(Fmt.num(first, digits: digits) + unitSuffix, "в начале")
             tile(pts.count > 1 ? (last - first > 0 ? "+" : "") + Fmt.num(last - first, digits: digits) : "—", "изменение")
         }
     }

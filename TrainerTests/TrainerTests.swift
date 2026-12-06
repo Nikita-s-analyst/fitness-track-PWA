@@ -678,7 +678,8 @@ final class TrainerTests: XCTestCase {
         let app = Bundle(for: WorkoutTemplate.self)
         XCTAssertEqual(app.object(forInfoDictionaryKey: "CADisableMinimumFrameDurationOnPhone") as? Bool, true, "120 Гц включены")
         XCTAssertEqual(app.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, "Трекер", "сгенерированные ключи не потерялись")
-        XCTAssertEqual(app.object(forInfoDictionaryKey: "UIFileSharingEnabled") as? Bool, true)
+        XCTAssertEqual(app.object(forInfoDictionaryKey: "UIFileSharingEnabled") as? Bool, true, "папка видна в «Файлах»")
+        XCTAssertEqual(app.object(forInfoDictionaryKey: "LSSupportsOpeningDocumentsInPlace") as? Bool, true)
     }
 
     func testNumberParsing() {

@@ -20,6 +20,9 @@ targets:
       properties:
         # 120 Гц для анимаций на ProMotion (без ключа iOS ограничивает приложение 60 кадрами)
         CADisableMinimumFrameDurationOnPhone: true
+        # папка приложения видна в «Файлах»: На iPhone → Трекер (бэкапы)
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nikita.trainer
@@ -31,8 +34,6 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
-        INFOPLIST_KEY_UIFileSharingEnabled: YES
-        INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_PREVIEWS: NO

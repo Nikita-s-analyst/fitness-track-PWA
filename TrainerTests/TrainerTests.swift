@@ -415,8 +415,8 @@ final class TrainerTests: XCTestCase {
         let avg = BodyCalc.rollingAverage(pts).map(\.value)
         XCTAssertEqual(avg[0], 80)
         XCTAssertEqual(avg[1], 81)          // 80, 82
-        XCTAssertEqual(avg[2], 81.5)        // день 6: окно (−1; 6] → 82, 81
-        XCTAssertEqual(avg[3], 85.5)        // день 9: 81, 90
+        XCTAssertEqual(avg[2], 81)          // день 6: окно (−1; 6] → 80, 82, 81
+        XCTAssertEqual(avg[3], (82 + 81 + 90) / 3.0, accuracy: 0.001)   // день 9: окно (2; 9]
     }
 
     func testBodyInBackupAndDemo() throws {

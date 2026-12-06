@@ -1,0 +1,167 @@
+import SwiftUI
+import SwiftData
+
+/// Параметры запуска для автоматических скриншотов в CI:
+///   -uitest        — данные только в памяти
+///   -demo          — загрузить демо-историю
+///   -screen X      — home | workout | stats | chart | editor | settings | summary
+enum LaunchArgs {
+    static let args = ProcessInfo.processInfo.arguments
+    static var isUITest: Bool { args.contains("-uitest") }
+    static var demo: Bool { args.contains("-demo") }
+    static var screen: String? {
+        guard let i = args.firstIndex(of: "-screen"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+}
+
+@main
+struct TrainerApp: App {
+    let container: ModelContainer
+
+    @MainActor
+    init() {
+        let schema = Schema(allModelTypes)
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: LaunchArgs.isUITest)
+        do {
+            container = try ModelContainer(for: schema, configurations: [config])
+        } catch {
+            fatalError("Не удалось открыть базу: \(error)")
+        }
+        let ctx = container.mainContext
+        Seed.seedIfNeeded(ctx)
+        if LaunchArgs.demo && !Seed.hasDemo(ctx) { Seed.addDemo(ctx) }
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .preferredColorScheme(.dark)
+                .tint(.accentBlue)
+        }
+        .modelContainer(container)
+    }
+}
+
+struct RootView: View {
+    @Environment(\.modelContext) private var ctx
+    @Query(filter: #Predicate<Workout> { $0.finishedAt == nil }) private var active: [Workout]
+    @State private var tab = 0
+    @State private var showWorkout = false
+    @State private var pendingEnd: (WorkoutEnd, Workout)?
+    @State private var summary: Workout?
+
+    var body: some View {
+        TabView(selection: $tab) {
+            HomeView(openWorkout: { showWorkout = true })
+                .tabItem { Label("Тренировки", systemImage: "dumbbell.fill") }
+                .tag(0)
+            StatsView()
+                .tabItem { Label("Прогресс", systemImage: "chart.xyaxis.line") }
+                .tag(1)
+            SettingsView()
+                .tabItem { Label("Ещё", systemImage: "gearshape.fill") }
+                .tag(2)
+        }
+        .activeWorkoutAccessory(active.first, open: { showWorkout = true })
+        .fullScreenCover(isPresented: $showWorkout, onDismiss: applyPendingEnd) {
+            if let w = active.first {
+                WorkoutView(workout: w) { end in
+                    pendingEnd = (end, w)
+                    showWorkout = false
+                }
+            }
+        }
+        .sheet(item: $summary) { w in SummaryView(workout: w) }
+        .onAppear(perform: applyLaunchScreen)
+    }
+
+    private func applyPendingEnd() {
+        guard let pending = pendingEnd else { return }
+        let (end, w) = pending
+        pendingEnd = nil
+        switch end {
+        case .finish:
+            WorkoutService.finish(w, in: ctx)
+            summary = w
+        case .cancel:
+            WorkoutService.cancel(w, in: ctx)
+        }
+    }
+
+    private func applyLaunchScreen() {
+        switch LaunchArgs.screen {
+        case "stats", "chart": tab = 1
+        case "settings": tab = 2
+        case "workout":
+            let t = (try? ctx.fetch(FetchDescriptor<WorkoutTemplate>(sortBy: [SortDescriptor(\.position)])))?.first
+            let w = WorkoutService.start(template: t, in: ctx, at: .now.addingTimeInterval(-23 * 60 - 14))
+            // пара отмеченных подходов для наглядности
+            if let item = w.sortedItems.first {
+                let prev = WorkoutService.previousSets(for: item.exercise, excluding: w)
+                for (i, s) in item.sortedSets.prefix(2).enumerated() {
+                    s.weight = prev?.sets[safe: i]?.weight ?? 20
+                    s.reps = (prev?.sets[safe: i]?.reps ?? 8) + 1
+                    s.done = true
+                }
+            }
+            WorkoutService.save(ctx)
+            showWorkout = true
+        case "summary":
+            let t = (try? ctx.fetch(FetchDescriptor<WorkoutTemplate>(sortBy: [SortDescriptor(\.position)])))?.first
+            let w = WorkoutService.start(template: t, in: ctx, at: .now.addingTimeInterval(-72 * 60))
+            for item in w.sortedItems {
+                let prev = WorkoutService.previousSets(for: item.exercise, excluding: w)
+                for (i, s) in item.sortedSets.enumerated() {
+                    s.weight = (prev?.sets[safe: i]?.weight ?? 20) + (i == 0 ? 2.5 : 0)
+                    s.reps = prev?.sets[safe: i]?.reps ?? 10
+                    s.done = true
+                }
+            }
+            WorkoutService.finish(w, in: ctx)
+            summary = w
+        default: break
+        }
+    }
+}
+
+extension Array {
+    subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil }
+}
+
+/// Мини-плеер активной тренировки над таб-баром (iOS 26)
+struct ActiveWorkoutBar: View {
+    let workout: Workout
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "figure.strengthtraining.traditional")
+                .foregroundStyle(Color.good)
+                .symbolEffect(.pulse)
+            Text(workout.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+            Spacer()
+            ElapsedText(start: workout.startedAt).font(.subheadline.weight(.bold))
+        }
+        .padding(.horizontal, 16)
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func activeWorkoutAccessory(_ w: Workout?, open: @escaping () -> Void) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            if let w {
+                self.tabViewBottomAccessory {
+                    Button(action: open) { ActiveWorkoutBar(workout: w) }.buttonStyle(.plain)
+                }
+            } else {
+                self
+            }
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+}

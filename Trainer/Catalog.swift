@@ -66,11 +66,12 @@ enum Catalog {
             if e.kind == ex.kind { s += 1 }
             return s
         }
-        return candidates
-            .map { ($0, score($0)) }
-            .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.name.localizedStandardCompare($1.0.name) == .orderedAscending }
-            .prefix(limit)
-            .map(\.0)
+        let scored: [(ex: Exercise, score: Int)] = candidates.map { ($0, score($0)) }
+        let sorted = scored.sorted { a, b in
+            if a.score != b.score { return a.score > b.score }
+            return a.ex.name.localizedStandardCompare(b.ex.name) == .orderedAscending
+        }
+        return Array(sorted.prefix(limit).map { $0.ex })
     }
 }
 
@@ -104,9 +105,11 @@ enum ExerciseSearch {
             if used.contains(e.persistentModelID) { score += 3 }
             scored.append((e, score))
         }
-        return scored
-            .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.name.localizedStandardCompare($1.0.name) == .orderedAscending }
-            .map(\.0)
+        let sorted = scored.sorted { a, b in
+            if a.1 != b.1 { return a.1 > b.1 }
+            return a.0.name.localizedStandardCompare(b.0.name) == .orderedAscending
+        }
+        return sorted.map { $0.0 }
     }
 
     /// Упражнения, которые уже делал (есть в любой тренировке или шаблоне)

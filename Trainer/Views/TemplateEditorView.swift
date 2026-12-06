@@ -23,8 +23,12 @@ struct TemplateEditorView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(it.exercise.name).font(.headline)
                             Stepper("Подходы: \(it.sets)", value: $it.sets, in: 1...10)
-                            Stepper("Повторы от \(it.repMin)", value: $it.repMin, in: 1...it.repMax)
-                            Stepper("Повторы до \(it.repMax)", value: $it.repMax, in: it.repMin...50)
+                            Text("ПОВТОРЫ ПО ПЕРИОДАМ").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                            ForEach(Period.allCases) { p in
+                                RangeRow(period: p, range: Binding(
+                                    get: { $it.wrappedValue.range(p) },
+                                    set: { $it.wrappedValue.ranges[p] = $0 }))
+                            }
                         }
                         .padding(.vertical, 4)
                     }
@@ -71,8 +75,50 @@ struct TemplateEditorView: View {
         draft.name = draft.name.trimmingCharacters(in: .whitespaces)
         if draft.name.isEmpty { error = "Введи название"; return }
         if draft.items.isEmpty { error = "Добавь хотя бы одно упражнение"; return }
+        for it in draft.items {
+            for p in Period.allCases {
+                let r = it.range(p)
+                if r.min < 1 || r.max > 100 { error = "«\(it.exercise.name)», \(p.title.lowercased()): повторы от 1 до 100"; return }
+                if r.min > r.max { error = "«\(it.exercise.name)», \(p.title.lowercased()): «от» больше, чем «до»"; return }
+            }
+        }
         WorkoutService.saveTemplate(draft, in: ctx)
         dismiss()
+    }
+}
+
+/// Диапазон повторов одного периода: два числовых поля
+struct RangeRow: View {
+    let period: Period
+    @Binding var range: RepRange
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Circle().fill(period.color).frame(width: 8, height: 8)
+            Text(period.title).font(.subheadline)
+            Spacer()
+            NumberField(value: Binding(get: { range.min }, set: { range.min = $0 }))
+            Text("–").foregroundStyle(.secondary)
+            NumberField(value: Binding(get: { range.max }, set: { range.max = $0 }))
+        }
+    }
+}
+
+/// Поле для целого числа; значение уходит в модель сразу при вводе
+struct NumberField: View {
+    @Binding var value: Int
+    @State private var text = ""
+
+    var body: some View {
+        TextField("0", text: $text)
+            .keyboardType(.numberPad)
+            .multilineTextAlignment(.center)
+            .font(.body.weight(.semibold)).monospacedDigit()
+            .frame(width: 54)
+            .padding(.vertical, 6)
+            .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 8))
+            .onAppear { text = "\(value)" }
+            .onChange(of: text) { _, v in value = Int(v.filter(\.isNumber)) ?? 0 }
     }
 }
 

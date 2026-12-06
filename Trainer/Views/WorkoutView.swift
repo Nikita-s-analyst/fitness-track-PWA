@@ -51,7 +51,8 @@ struct WorkoutView: View {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 0) {
                         ElapsedText(start: workout.startedAt).font(.headline)
-                        Text(workout.name).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                        Text(workout.name + (workout.period.map { " · " + $0.title.lowercased() } ?? ""))
+                            .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -106,13 +107,13 @@ struct ExerciseCard: View {
     private var content: some View {
         let ex = item.exercise
         let kind = ex?.kind ?? .weight
-        let prev = WorkoutService.previousSets(for: ex, excluding: workout)
+        let prev = WorkoutService.previousSets(for: ex, period: workout.period, excluding: workout)
         let sets = item.sortedSets
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(ex?.name ?? "?").font(.headline).foregroundStyle(Color.accentBlue)
-                    Text("\(sets.count) × \(item.repMin)–\(item.repMax)" + (prev.map { " · прошлый раз \(Fmt.day($0.date))" } ?? " · впервые"))
+                    Text("\(sets.count) × \(item.repMin)–\(item.repMax)" + (prev.map { " · прошлый раз \(Fmt.day($0.date))" } ?? " · на этом периоде впервые"))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()

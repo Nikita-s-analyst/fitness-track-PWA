@@ -23,9 +23,10 @@ shoot() {
 }
 
 shoot 1-home -screen home
-shoot 2-workout -screen workout
-shoot 3-stats -screen stats
-shoot 4-editor -screen editor
-shoot 5-summary -screen summary
-shoot 6-settings -screen settings
+shoot 2-detail -screen detail
+shoot 3-history -screen history
+shoot 4-workout -screen workout
+shoot 5-editor -screen editor
+shoot 6-summary -screen summary
+shoot 7-settings -screen settings
 ls -la shots

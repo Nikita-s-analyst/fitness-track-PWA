@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trainer-program.schema.json",
+  "title": "Программа тренировок для приложения «Трекер»",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "templates"
+  ],
+  "properties": {
+    "format": {
+      "const": "trainer-program"
+    },
+    "version": {
+      "const": 1
+    },
+    "templates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "exercises"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Название шаблона. Совпадение с существующим (без учёта регистра, пробелов, ё/е) — шаблон обновится"
+          },
+          "exercises": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "sets",
+                "reps"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Название упражнения — ключ истории весов"
+                },
+                "group": {
+                  "type": "string",
+                  "description": "Группа мышц (необязательно)"
+                },
+                "kind": {
+                  "enum": [
+                    "weight",
+                    "reps"
+                  ],
+                  "description": "weight — вес × повторы (по умолчанию), reps — свой вес"
+                },
+                "sets": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                "reps": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "light",
+                    "medium",
+                    "heavy"
+                  ],
+                  "properties": {
+                    "light": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "[от, до], от ≤ до"
+                    },
+                    "medium": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "[от, до], от ≤ до"
+                    },
+                    "heavy": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "[от, до], от ≤ до"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

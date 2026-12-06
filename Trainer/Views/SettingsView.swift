@@ -9,6 +9,10 @@ struct SettingsView: View {
     @State private var exportDoc: BackupDocument?
     @State private var showExporter = false
     @State private var showImporter = false
+    @State private var importMode: ImportMode = .backup
+    @State private var programCheck: ProgramCheckBox?
+
+    enum ImportMode { case backup, program }
     @State private var pendingImport: BackupFile?
     @State private var confirmDemoDelete = false
     @State private var toast: String?
@@ -24,11 +28,20 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 Section {
+                    Button { importMode = .program; showImporter = true } label: {
+                        Label("Импорт программы (JSON)", systemImage: "doc.badge.plus")
+                    }
+                    Link(destination: URL(string: "https://github.com/Nikita-s-analyst/fitness-track-PWA/blob/main/docs/program-format.md")!) {
+                        Label("Формат файла программы", systemImage: "questionmark.circle")
+                    }
+                } header: { Text("Программа") } footer: { Text("Обновляет и добавляет шаблоны и упражнения по названию. История тренировок не трогается, ничего не удаляется.") }
+
+                Section {
                     LabeledContent("Тренировок", value: "\(finished.count)")
                     LabeledContent("Подходов", value: "\(sets.count)")
-                    Button { export() } label: { Label("Экспорт в JSON", systemImage: "square.and.arrow.up") }
-                    Button { showImporter = true } label: { Label("Импорт из JSON", systemImage: "square.and.arrow.down") }
-                } header: { Text("Данные") } footer: { Text("Экспорт сохраняет все данные в один файл (формат совместим со старой веб-версией). Импорт полностью заменяет текущие данные.") }
+                    Button { export() } label: { Label("Сделать бэкап (JSON)", systemImage: "square.and.arrow.up") }
+                    Button { importMode = .backup; showImporter = true } label: { Label("Восстановить из бэкапа", systemImage: "square.and.arrow.down") }
+                } header: { Text("Бэкап") } footer: { Text("Бэкап — все данные в одном файле. Восстановление из бэкапа полностью заменяет текущие данные.") }
 
                 Section {
                     if hasDemo {
@@ -54,7 +67,7 @@ struct SettingsView: View {
             }
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
                 switch result {
-                case .success(let url): readImport(url)
+                case .success(let url): importMode == .program ? readProgram(url) : readImport(url)
                 case .failure(let e): toast = e.localizedDescription
                 }
             }
@@ -70,8 +83,18 @@ struct SettingsView: View {
                     toast = "Удалено: \(n)"
                 }
             }
+            .sheet(item: $programCheck) { box in
+                ProgramImportSheet(check: box.check) { toast = "Программа загружена" }
+            }
             .overlay(alignment: .top) { ToastView(text: $toast) }
         }
+    }
+
+    private func readProgram(_ url: URL) {
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url) else { toast = "Не удалось прочитать файл"; return }
+        programCheck = ProgramCheckBox(check: ProgramImport.check(data, in: ctx))
     }
 
     private func export() {
@@ -101,6 +124,76 @@ struct SettingsView: View {
             toast = "Данные восстановлены"
         } catch {
             toast = "Ошибка импорта: \(error.localizedDescription)"
+        }
+    }
+}
+
+struct ProgramCheckBox: Identifiable {
+    let id = UUID()
+    let check: ProgramCheck
+}
+
+/// Результат проверки файла программы: ошибки или предпросмотр изменений
+struct ProgramImportSheet: View {
+    @Environment(\.modelContext) private var ctx
+    @Environment(\.dismiss) private var dismiss
+    let check: ProgramCheck
+    var onApplied: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            List {
+                switch check {
+                case .failed(let issues):
+                    Section {
+                        Label("Файл не загружен: \(issues.count) \(Fmt.plural(issues.count, "ошибка", "ошибки", "ошибок"))", systemImage: "xmark.octagon.fill")
+                            .foregroundStyle(Color.bad)
+                    } footer: { Text("Исправь файл и загрузи снова. Ничего не изменено.") }
+                    Section("Ошибки") {
+                        ForEach(issues) { i in
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(i.place).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                Text(i.message).font(.subheadline)
+                            }
+                            .padding(.vertical, 2)
+                        }
+                    }
+                case .ok(let plan):
+                    Section {
+                        Label("Файл в порядке", systemImage: "checkmark.seal.fill").foregroundStyle(Color.good)
+                    } footer: { Text("История тренировок не изменится. Прошлые веса подтянутся по названиям упражнений.") }
+                    group("Обновятся шаблоны", plan.updatedTemplates, "arrow.triangle.2.circlepath")
+                    group("Новые шаблоны", plan.newTemplates, "plus.circle")
+                    group("Новые упражнения", plan.newExercises, "plus")
+                    group("Не тронуты (нет в файле)", plan.untouchedTemplates, "minus.circle")
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background { AppBackground() }
+            .navigationTitle("Импорт программы")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Закрыть") { dismiss() } }
+                if case .ok(let plan) = check {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Применить") {
+                            ProgramImport.apply(plan, in: ctx)
+                            onApplied()
+                            dismiss()
+                        }
+                        .fontWeight(.semibold)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func group(_ title: String, _ names: [String], _ icon: String) -> some View {
+        if !names.isEmpty {
+            Section("\(title): \(names.count)") {
+                ForEach(names, id: \.self) { Label($0, systemImage: icon) }
+            }
         }
     }
 }

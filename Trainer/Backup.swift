@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 
 struct BackupFile: Codable {
     var app: String = "fitness-track-pwa"
-    var version: Int = 1
+    var version: Int = Backup.currentVersion
     var exportedAt: String = ISO8601DateFormatter().string(from: .now)
     var exercises: [BExercise] = []
     var templates: [BTemplate] = []
@@ -19,7 +19,19 @@ struct BackupFile: Codable {
 }
 struct BExercise: Codable { var id: Int; var name: String; var group: String; var kind: String }
 struct BTemplate: Codable { var id: Int; var name: String; var position: Int }
-struct BTemplateExercise: Codable { var id: Int?; var templateId: Int; var exerciseId: Int; var position: Int; var sets: Int; var repMin: Int; var repMax: Int }
+/// v1 (веб-версия): один диапазон repMin/repMax. v2: свой диапазон на каждый период.
+struct BTemplateExercise: Codable {
+    var id: Int?; var templateId: Int; var exerciseId: Int; var position: Int; var sets: Int
+    var repMin: Int?; var repMax: Int?
+    var lightMin: Int?; var lightMax: Int?; var mediumMin: Int?; var mediumMax: Int?; var heavyMin: Int?; var heavyMax: Int?
+
+    func ranges() -> [Period: RepRange] {
+        let lo = repMin ?? 8, hi = repMax ?? 12
+        return [.light: RepRange(min: lightMin ?? lo, max: lightMax ?? hi),
+                .medium: RepRange(min: mediumMin ?? lo, max: mediumMax ?? hi),
+                .heavy: RepRange(min: heavyMin ?? lo, max: heavyMax ?? hi)]
+    }
+}
 struct BWorkout: Codable { var id: Int; var templateId: Int?; var name: String; var startedAt: Double; var finishedAt: Double?; var weekType: String?; var demo: Bool? }
 struct BWorkoutExercise: Codable { var id: Int?; var workoutId: Int; var exerciseId: Int; var position: Int; var sets: Int?; var repMin: Int; var repMax: Int }
 struct BSet: Codable { var id: Int?; var workoutId: Int; var exerciseId: Int; var index: Int; var weight: Double?; var reps: Int?; var done: Bool }
@@ -36,6 +48,7 @@ enum BackupError: LocalizedError {
 
 enum Backup {
     static let ms = 1000.0
+    static let currentVersion = 2
 
     static func export(_ ctx: ModelContext) throws -> Data {
         var f = BackupFile()
@@ -55,7 +68,11 @@ enum Backup {
             for x in t.sortedItems {
                 guard let e = x.exercise, let eid = exId[e.persistentModelID] else { continue }
                 teN += 1
-                f.templateExercises.append(BTemplateExercise(id: teN, templateId: i + 1, exerciseId: eid, position: x.position, sets: x.sets, repMin: x.repMin, repMax: x.repMax))
+                f.templateExercises.append(BTemplateExercise(
+                    id: teN, templateId: i + 1, exerciseId: eid, position: x.position, sets: x.sets,
+                    repMin: x.mediumMin, repMax: x.mediumMax,
+                    lightMin: x.lightMin, lightMax: x.lightMax, mediumMin: x.mediumMin, mediumMax: x.mediumMax,
+                    heavyMin: x.heavyMin, heavyMax: x.heavyMax))
             }
         }
         var weN = 0, sN = 0
@@ -84,7 +101,7 @@ enum Backup {
         let f: BackupFile
         do { f = try JSONDecoder().decode(BackupFile.self, from: data) } catch { throw BackupError.notBackup }
         guard f.app == "fitness-track-pwa" else { throw BackupError.notBackup }
-        guard f.version <= 1 else { throw BackupError.tooNew }
+        guard f.version <= currentVersion else { throw BackupError.tooNew }
         return f
     }
 
@@ -108,7 +125,7 @@ enum Backup {
             ctx.insert(t); tpl[b.id] = t
         }
         for b in f.templateExercises {
-            let te = TemplateExercise(position: b.position, sets: b.sets, repMin: b.repMin, repMax: b.repMax)
+            let te = TemplateExercise(position: b.position, sets: b.sets, ranges: b.ranges())
             ctx.insert(te)
             te.exercise = ex[b.exerciseId]
             te.template = tpl[b.templateId]

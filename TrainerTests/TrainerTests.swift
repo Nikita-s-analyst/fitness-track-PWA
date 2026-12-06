@@ -13,24 +13,55 @@ final class TrainerTests: XCTestCase {
         Seed.seedIfNeeded(ctx)
     }
 
+    // MARK: helpers
+
     private func templates() throws -> [WorkoutTemplate] {
         try ctx.fetch(FetchDescriptor<WorkoutTemplate>(sortBy: [SortDescriptor(\.position)]))
     }
     private func exercise(_ name: String) throws -> Exercise {
         try XCTUnwrap(try ctx.fetch(FetchDescriptor<Exercise>()).first { $0.name == name })
     }
-    private func complete(_ w: Workout, weight: Double, reps: Int, count: Int = 1) {
-        for item in w.sortedItems {
-            for s in item.sortedSets.prefix(count) { s.weight = weight; s.reps = reps; s.done = true }
+    /// Провести и завершить тренировку: первый подход каждого упражнения = weight × reps
+    @discardableResult
+    private func done(_ t: WorkoutTemplate?, _ period: Period, daysAgo: Double, weight: Double, reps: Int, onlyFirst: Bool = false) -> Workout {
+        let at = Date.now.addingTimeInterval(-daysAgo * 86400)
+        let w = WorkoutService.start(template: t, period: period, in: ctx, at: at)
+        for item in (onlyFirst ? Array(w.sortedItems.prefix(1)) : w.sortedItems) {
+            let s = item.sortedSets[0]
+            s.weight = weight; s.reps = reps; s.done = true
+        }
+        WorkoutService.finish(w, in: ctx, at: at.addingTimeInterval(3600))
+        return w
+    }
+    private func data(_ json: String) -> Data { Data(json.utf8) }
+    private func issues(_ json: String) -> [ProgramIssue] {
+        if case .failed(let i) = ProgramImport.check(data(json), in: ctx) { return i }
+        return []
+    }
+    private func plan(_ json: String) throws -> ProgramPlan {
+        switch ProgramImport.check(data(json), in: ctx) {
+        case .ok(let p): return p
+        case .failed(let i): XCTFail("ожидался успешный разбор, а ошибки: \(i.map { $0.place + ": " + $0.message })"); throw CancellationError()
         }
     }
+    private func program(_ exercisesJSON: String, template: String = "День A — грудь/спина") -> String {
+        """
+        {"format":"trainer-program","version":1,"templates":[{"name":"\(template)","exercises":[\(exercisesJSON)]}]}
+        """
+    }
+    private let bench = #"{"name":"Жим гантелей лёжа","sets":4,"reps":{"light":[12,15],"medium":[9,11],"heavy":[5,7]}}"#
 
-    func testSeedIsIdempotent() throws {
+    // MARK: базовое
+
+    func testSeedIsIdempotentAndHasPeriodRanges() throws {
         Seed.seedIfNeeded(ctx)
         XCTAssertEqual(try templates().count, 3)
         XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<Exercise>()), Seed.library.count)
-        XCTAssertEqual(try templates()[0].sortedItems.count, 7)
-        XCTAssertEqual(try templates()[0].sortedItems.first?.exercise?.name, "Жим гантелей лёжа")
+        let first = try XCTUnwrap(try templates()[0].sortedItems.first)
+        XCTAssertEqual(first.exercise?.name, "Жим гантелей лёжа")
+        XCTAssertEqual(first.range(for: .medium), RepRange(min: 6, max: 10))
+        XCTAssertEqual(first.range(for: .light), RepRange(min: 8, max: 12))
+        XCTAssertEqual(first.range(for: .heavy), RepRange(min: 4, max: 8))
     }
 
     func testE1RM() {
@@ -40,20 +71,95 @@ final class TrainerTests: XCTestCase {
         XCTAssertEqual(e1rm(20, 0), 0)
     }
 
-    func testStartCreatesSetsAndOnlyOneActive() throws {
+    func testNormalizedName() {
+        XCTAssertEqual(normalizedName("  Жим  гантелей  ЛЁЖА "), normalizedName("жим гантелей лежа"))
+        XCTAssertNotEqual(normalizedName("Жим гантелей лёжа"), normalizedName("Жим гантелей горизонтальный"))
+    }
+
+    // MARK: периоды
+
+    func testStartUsesPeriodRangeAndStoresPeriod() throws {
         let t = try templates()[0]
-        let w = WorkoutService.start(template: t, in: ctx)
-        XCTAssertEqual(w.sortedItems.count, 7)
-        XCTAssertEqual(w.sortedItems[0].sets.count, 3)
-        let again = WorkoutService.start(template: try templates()[1], in: ctx)
+        let w = WorkoutService.start(template: t, period: .heavy, in: ctx)
+        XCTAssertEqual(w.period, .heavy)
+        let item = w.sortedItems[0]
+        XCTAssertEqual(item.repMin, t.sortedItems[0].range(for: .heavy).min)
+        XCTAssertEqual(item.repMax, t.sortedItems[0].range(for: .heavy).max)
+        XCTAssertEqual(item.sets.count, t.sortedItems[0].sets, "подходы одинаковые для всех периодов")
+        let again = WorkoutService.start(template: try templates()[1], period: .light, in: ctx)
         XCTAssertEqual(again.persistentModelID, w.persistentModelID, "вторая активная тренировка не создаётся")
     }
 
+    func testPreviousSetsOnlyFromSamePeriod() throws {
+        let t = try templates()[0]
+        done(t, .heavy, daysAgo: 10, weight: 30, reps: 6)
+        done(t, .light, daysAgo: 3, weight: 20, reps: 12)
+        let ex = try exercise("Жим гантелей лёжа")
+        XCTAssertEqual(WorkoutService.previousSets(for: ex, period: .heavy, excluding: nil)?.sets.first?.weight, 30)
+        XCTAssertEqual(WorkoutService.previousSets(for: ex, period: .light, excluding: nil)?.sets.first?.weight, 20)
+        XCTAssertNil(WorkoutService.previousSets(for: ex, period: .medium, excluding: nil), "нет истории на периоде — пусто")
+    }
+
+    func testPreviousSetsTakesLatestOnPeriod() throws {
+        let t = try templates()[0]
+        done(t, .medium, daysAgo: 14, weight: 20, reps: 10)
+        done(t, .medium, daysAgo: 7, weight: 22.5, reps: 8)
+        let cur = WorkoutService.start(template: t, period: .medium, in: ctx)
+        let prev = try XCTUnwrap(WorkoutService.previousSets(for: try exercise("Жим гантелей лёжа"), period: .medium, excluding: cur))
+        XCTAssertEqual(prev.sets.first?.weight, 22.5)
+    }
+
+    func testPreviousSetsSurviveTemplateDeletionAndWorkAcrossTemplates() throws {
+        let t = try templates()[0]
+        done(t, .heavy, daysAgo: 5, weight: 50, reps: 6, onlyFirst: true)
+        WorkoutService.deleteTemplate(t, in: ctx)
+        // новая программа с тем же упражнением
+        var d = TemplateDraft()
+        d.name = "Новая программа"
+        d.items = [DraftItem(exercise: try exercise("Жим гантелей лёжа"))]
+        WorkoutService.saveTemplate(d, in: ctx)
+        let nt = try XCTUnwrap(try templates().first { $0.name == "Новая программа" })
+        let w = WorkoutService.start(template: nt, period: .heavy, in: ctx)
+        let prev = WorkoutService.previousSets(for: w.sortedItems[0].exercise, period: .heavy, excluding: w)
+        XCTAssertEqual(prev?.sets.first?.weight, 50, "вес с тяжёлой недели подтянулся из удалённой программы")
+        XCTAssertNil(WorkoutService.previousSets(for: w.sortedItems[0].exercise, period: .light, excluding: w))
+    }
+
+    func testSeriesPerPeriodAcrossTemplates() throws {
+        let a = try templates()[0], c = try templates()[2]
+        done(a, .heavy, daysAgo: 20, weight: 20, reps: 8, onlyFirst: true)       // жим лёжа в A
+        done(a, .light, daysAgo: 15, weight: 16, reps: 12, onlyFirst: true)
+        done(a, .heavy, daysAgo: 6, weight: 22.5, reps: 8, onlyFirst: true)
+        // жим на наклонной есть и в A (3-м), и в C (2-м)
+        let incline = try exercise("Жим гантелей на наклонной")
+        let wc = WorkoutService.start(template: c, period: .heavy, in: ctx, at: .now.addingTimeInterval(-2 * 86400))
+        let item = try XCTUnwrap(wc.items.first { $0.exercise?.name == incline.name })
+        item.sortedSets[0].weight = 18; item.sortedSets[0].reps = 8; item.sortedSets[0].done = true
+        WorkoutService.finish(wc, in: ctx)
+
+        let bench = try exercise("Жим гантелей лёжа")
+        XCTAssertEqual(WorkoutService.series(exercise: bench, period: .heavy, metric: .weight).map(\.value), [20, 22.5])
+        XCTAssertEqual(WorkoutService.series(exercise: bench, period: .light, metric: .weight).map(\.value), [16])
+        XCTAssertTrue(WorkoutService.series(exercise: bench, period: .medium, metric: .weight).isEmpty)
+        XCTAssertEqual(WorkoutService.series(exercise: incline, period: .heavy, metric: .weight).map(\.value), [18], "из шаблона C тоже попадает")
+        XCTAssertEqual(WorkoutService.series(exercise: bench, period: .heavy, metric: .e1rm).last?.value ?? 0, 22.5 * (1 + 8.0 / 30), accuracy: 0.01)
+    }
+
+    func testRepsExerciseSeries() throws {
+        let t = try templates()[1]
+        let w = WorkoutService.start(template: t, period: .medium, in: ctx)
+        let item = try XCTUnwrap(w.sortedItems.first { $0.exercise?.kind == .reps })
+        let s = item.sortedSets[0]; s.reps = 15; s.done = true
+        WorkoutService.finish(w, in: ctx)
+        XCTAssertEqual(WorkoutService.series(exercise: try XCTUnwrap(item.exercise), period: .medium, metric: .e1rm).map(\.value), [15])
+    }
+
+    // MARK: тренировка
+
     func testFinishDropsIncompleteAndReindexes() throws {
-        let w = WorkoutService.start(template: try templates()[0], in: ctx)
+        let w = WorkoutService.start(template: try templates()[0], period: .medium, in: ctx)
         XCTAssertFalse(WorkoutService.finish(w, in: ctx), "пустую тренировку завершить нельзя")
-        let first = w.sortedItems[0]
-        let sets = first.sortedSets
+        let sets = w.sortedItems[0].sortedSets
         sets[1].weight = 22.5; sets[1].reps = 9; sets[1].done = true
         sets[2].weight = 22.5; sets[2].reps = 8; sets[2].done = true
         XCTAssertTrue(WorkoutService.finish(w, in: ctx))
@@ -64,27 +170,10 @@ final class TrainerTests: XCTestCase {
         XCTAssertNil(WorkoutService.activeWorkout(in: ctx))
     }
 
-    func testPreviousSetsTakesLatestFinished() throws {
-        let t = try templates()[0]
-        let w1 = WorkoutService.start(template: t, in: ctx, at: .now.addingTimeInterval(-7 * 86400))
-        complete(w1, weight: 20, reps: 10)
-        WorkoutService.finish(w1, in: ctx, at: .now.addingTimeInterval(-7 * 86400 + 3600))
-        let w2 = WorkoutService.start(template: t, in: ctx, at: .now.addingTimeInterval(-3 * 86400))
-        complete(w2, weight: 22.5, reps: 8)
-        WorkoutService.finish(w2, in: ctx, at: .now.addingTimeInterval(-3 * 86400 + 3600))
-        let cur = WorkoutService.start(template: t, in: ctx)
-        let ex = try exercise("Жим гантелей лёжа")
-        let prev = try XCTUnwrap(WorkoutService.previousSets(for: ex, excluding: cur))
-        XCTAssertEqual(prev.sets.first?.weight, 22.5)
-        XCTAssertEqual(prev.sets.first?.reps, 8)
-    }
-
     func testSummaryRecordsAndTonnage() throws {
         let t = try templates()[0]
-        let w1 = WorkoutService.start(template: t, in: ctx, at: .now.addingTimeInterval(-86400))
-        complete(w1, weight: 20, reps: 10)
-        WorkoutService.finish(w1, in: ctx, at: .now.addingTimeInterval(-86400 + 3600))
-        let w2 = WorkoutService.start(template: t, in: ctx)
+        done(t, .medium, daysAgo: 1, weight: 20, reps: 10)
+        let w2 = WorkoutService.start(template: t, period: .medium, in: ctx)
         let first = w2.sortedItems[0].sortedSets[0]
         first.weight = 25; first.reps = 10; first.done = true
         WorkoutService.finish(w2, in: ctx)
@@ -94,34 +183,8 @@ final class TrainerTests: XCTestCase {
         XCTAssertEqual(s.records, ["Жим гантелей лёжа"])
     }
 
-    func testSeriesByMetric() throws {
-        let t = try templates()[0]
-        for (k, (w, r)) in [(20.0, 12), (22.5, 8)].enumerated() {
-            let wk = WorkoutService.start(template: t, in: ctx, at: .now.addingTimeInterval(Double(k - 5) * 86400))
-            let s = wk.sortedItems[0].sortedSets[0]
-            s.weight = w; s.reps = r; s.done = true
-            WorkoutService.finish(wk, in: ctx, at: .now.addingTimeInterval(Double(k - 5) * 86400 + 3600))
-        }
-        let ex = try exercise("Жим гантелей лёжа")
-        let byWeight = WorkoutService.series(template: t, exercise: ex, metric: .weight)
-        XCTAssertEqual(byWeight.map(\.value), [20, 22.5])
-        let by1RM = WorkoutService.series(template: t, exercise: ex, metric: .e1rm)
-        XCTAssertEqual(by1RM[0].value, 28, accuracy: 0.01)
-        XCTAssertEqual(by1RM[1].value, 28.5, accuracy: 0.01)
-    }
-
-    func testRepsExerciseSeries() throws {
-        let t = try templates()[1]
-        let w = WorkoutService.start(template: t, in: ctx)
-        let item = try XCTUnwrap(w.sortedItems.first { $0.exercise?.kind == .reps })
-        let s = item.sortedSets[0]; s.reps = 15; s.done = true
-        WorkoutService.finish(w, in: ctx)
-        let pts = WorkoutService.series(template: t, exercise: try XCTUnwrap(item.exercise), metric: .e1rm)
-        XCTAssertEqual(pts.map(\.value), [15])
-    }
-
     func testAddRemoveMoveSets() throws {
-        let w = WorkoutService.start(template: try templates()[0], in: ctx)
+        let w = WorkoutService.start(template: try templates()[0], period: .light, in: ctx)
         let item = w.sortedItems[0]
         WorkoutService.addSet(to: item, in: ctx)
         XCTAssertEqual(item.sortedSets.map(\.index), [0, 1, 2, 3])
@@ -136,42 +199,58 @@ final class TrainerTests: XCTestCase {
         XCTAssertEqual(w.items.filter { $0.exercise?.name == "Подтягивания" }.count, 1, "без дублей")
     }
 
+    func testCancelDeletesEverything() throws {
+        let w = WorkoutService.start(template: try templates()[0], period: .light, in: ctx)
+        WorkoutService.cancel(w, in: ctx)
+        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<Workout>()), 0)
+        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<WorkoutSet>()), 0)
+        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<WorkoutExercise>()), 0)
+    }
+
     func testTemplateSaveEditDelete() throws {
         var d = TemplateDraft()
         d.name = "Руки"
-        d.items = [DraftItem(exercise: try exercise("Подъём штанги на бицепс"), sets: 4, repMin: 8, repMax: 10)]
+        d.items = [DraftItem(exercise: try exercise("Подъём штанги на бицепс"), sets: 4,
+                             ranges: [.light: RepRange(min: 12, max: 15), .medium: RepRange(min: 10, max: 12), .heavy: RepRange(min: 6, max: 8)])]
         WorkoutService.saveTemplate(d, in: ctx)
         let t = try XCTUnwrap(try templates().first { $0.name == "Руки" })
         XCTAssertEqual(t.position, 3)
-        XCTAssertEqual(t.sortedItems.map(\.sets), [4])
+        XCTAssertEqual(t.sortedItems[0].sets, 4)
+        XCTAssertEqual(t.sortedItems[0].range(for: .light), RepRange(min: 12, max: 15))
+        XCTAssertEqual(t.sortedItems[0].range(for: .heavy), RepRange(min: 6, max: 8))
         var e = TemplateDraft(t)
+        XCTAssertEqual(e.items[0].range(.medium), RepRange(min: 10, max: 12), "черновик берёт диапазоны из шаблона")
         e.name = "Руки 2"
         e.items.append(DraftItem(exercise: try exercise("Разгибания с канатом вниз")))
         WorkoutService.saveTemplate(e, in: ctx)
         XCTAssertEqual(t.name, "Руки 2")
         XCTAssertEqual(t.sortedItems.count, 2)
         XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<TemplateExercise>()), 21 + 2, "старые строки шаблона удалены")
-        let w = WorkoutService.start(template: t, in: ctx)
-        complete(w, weight: 10, reps: 10)
-        WorkoutService.finish(w, in: ctx)
+        done(t, .light, daysAgo: 1, weight: 10, reps: 10)
         WorkoutService.deleteTemplate(t, in: ctx)
         XCTAssertEqual(try templates().count, 3)
         XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<Workout>()), 1, "история остаётся")
     }
 
-    func testDemoAddDeleteKeepsRealWorkouts() throws {
-        let w = WorkoutService.start(template: try templates()[0], in: ctx)
-        complete(w, weight: 20, reps: 10)
-        WorkoutService.finish(w, in: ctx)
+    // MARK: демо
+
+    func testDemoHasAllPeriodsAndDeletesCleanly() throws {
+        done(try templates()[0], .medium, daysAgo: 0.5, weight: 20, reps: 10)
         Seed.addDemo(ctx)
         XCTAssertTrue(Seed.hasDemo(ctx))
-        XCTAssertGreaterThan(try ctx.fetchCount(FetchDescriptor<Workout>()), 15)
+        let periods = Set(try ctx.fetch(FetchDescriptor<Workout>()).filter(\.isDemo).compactMap(\.period))
+        XCTAssertEqual(periods, Set(Period.allCases))
+        let bench = try exercise("Жим гантелей лёжа")
+        for p in Period.allCases { XCTAssertFalse(WorkoutService.series(exercise: bench, period: p, metric: .e1rm).isEmpty, "\(p)") }
         _ = Seed.deleteDemo(ctx)
         XCTAssertFalse(Seed.hasDemo(ctx))
         XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<Workout>()), 1)
+        XCTAssertNil(WorkoutService.previousSets(for: bench, period: .heavy, excluding: nil), "демо-веса больше не подтягиваются")
     }
 
-    func testBackupRoundTrip() throws {
+    // MARK: бэкап
+
+    func testBackupRoundTripKeepsPeriods() throws {
         Seed.addDemo(ctx)
         let counts = { [
             try self.ctx.fetchCount(FetchDescriptor<Exercise>()),
@@ -182,13 +261,12 @@ final class TrainerTests: XCTestCase {
             try self.ctx.fetchCount(FetchDescriptor<WorkoutSet>())
         ] }
         let before = try counts()
-        let data = try Backup.export(ctx)
-        let file = try Backup.decode(data)
-        try Backup.restore(file, into: ctx)
+        let rangesBefore = try templates()[0].sortedItems[0].ranges
+        let heavyBefore = WorkoutService.series(exercise: try exercise("Жим гантелей лёжа"), period: .heavy, metric: .weight).map(\.value)
+        try Backup.restore(try Backup.decode(try Backup.export(ctx)), into: ctx)
         XCTAssertEqual(try counts(), before)
-        // графики после восстановления строятся так же
-        let t = try templates()[0]
-        XCTAssertFalse(WorkoutService.series(template: t, exercise: try exercise("Жим гантелей лёжа"), metric: .e1rm).isEmpty)
+        XCTAssertEqual(try templates()[0].sortedItems[0].ranges, rangesBefore)
+        XCTAssertEqual(WorkoutService.series(exercise: try exercise("Жим гантелей лёжа"), period: .heavy, metric: .weight).map(\.value), heavyBefore)
     }
 
     func testImportFromOldWebVersion() throws {
@@ -202,28 +280,95 @@ final class TrainerTests: XCTestCase {
          "sets":[{"id":1,"workoutId":5,"exerciseId":1,"index":0,"weight":22.5,"reps":9,"done":true},
                  {"id":2,"workoutId":5,"exerciseId":1,"index":1,"weight":null,"reps":null,"done":false}]}
         """
-        let f = try Backup.decode(Data(json.utf8))
-        try Backup.restore(f, into: ctx)
+        try Backup.restore(try Backup.decode(data(json)), into: ctx)
         XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<Exercise>()), 2)
         let w = try XCTUnwrap(try ctx.fetch(FetchDescriptor<Workout>()).first)
         XCTAssertTrue(w.isDemo)
         XCTAssertEqual(w.template?.name, "День A")
         XCTAssertEqual(w.completedSets.map(\.weight), [22.5])
+        let te = try XCTUnwrap(try ctx.fetch(FetchDescriptor<TemplateExercise>()).first)
+        for p in Period.allCases { XCTAssertEqual(te.range(for: p), RepRange(min: 6, max: 10), "v1: один диапазон на все периоды") }
     }
 
     func testBadBackupRejected() {
-        XCTAssertThrowsError(try Backup.decode(Data("not json".utf8)))
-        XCTAssertThrowsError(try Backup.decode(Data(#"{"foo":1}"#.utf8)))
+        XCTAssertThrowsError(try Backup.decode(data("not json")))
+        XCTAssertThrowsError(try Backup.decode(data(#"{"foo":1}"#)))
         let newer = #"{"app":"fitness-track-pwa","version":99,"exportedAt":"","exercises":[],"templates":[],"templateExercises":[],"workouts":[],"workoutExercises":[],"sets":[]}"#
-        XCTAssertThrowsError(try Backup.decode(Data(newer.utf8))) { XCTAssertEqual($0 as? BackupError, .tooNew) }
+        XCTAssertThrowsError(try Backup.decode(data(newer))) { XCTAssertEqual($0 as? BackupError, .tooNew) }
     }
 
-    func testCancelDeletesEverything() throws {
-        let w = WorkoutService.start(template: try templates()[0], in: ctx)
-        WorkoutService.cancel(w, in: ctx)
-        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<Workout>()), 0)
-        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<WorkoutSet>()), 0)
-        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<WorkoutExercise>()), 0)
+    // MARK: импорт программы
+
+    func testProgramImportUpdatesExistingByNameKeepsHistory() throws {
+        let t = try templates()[0]
+        done(t, .heavy, daysAgo: 3, weight: 50, reps: 6, onlyFirst: true)
+        let tplCount = try templates().count
+        // то же название шаблона другим регистром, жим через «е»
+        let json = program(#"{"name":"жим  гантелей ЛЕЖА","sets":4,"reps":{"light":[12,15],"medium":[9,11],"heavy":[5,7]}},"#
+                           + #"{"name":"Новое упражнение","group":"Спина","kind":"reps","sets":2,"reps":{"light":[15,20],"medium":[12,15],"heavy":[8,12]}}"#,
+                           template: "день a — грудь/спина")
+        let p = try plan(json)
+        XCTAssertEqual(p.updatedTemplates.count, 1)
+        XCTAssertEqual(p.newTemplates, [])
+        XCTAssertEqual(p.newExercises, ["Новое упражнение"])
+        XCTAssertEqual(p.untouchedTemplates.count, 2)
+        ProgramImport.apply(p, in: ctx)
+
+        XCTAssertEqual(try templates().count, tplCount, "шаблон обновлён, а не создан заново")
+        XCTAssertEqual(t.sortedItems.count, 2)
+        XCTAssertEqual(t.sortedItems[0].exercise?.name, "Жим гантелей лёжа", "сопоставлен с существующим упражнением")
+        XCTAssertEqual(t.sortedItems[0].sets, 4)
+        XCTAssertEqual(t.sortedItems[0].range(for: .heavy), RepRange(min: 5, max: 7))
+        XCTAssertEqual(t.sortedItems[1].exercise?.kind, .reps)
+        XCTAssertEqual(t.sortedItems[1].exercise?.group, "Спина")
+        XCTAssertEqual(WorkoutService.previousSets(for: t.sortedItems[0].exercise, period: .heavy, excluding: nil)?.sets.first?.weight, 50,
+                       "история весов сохранилась")
+        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<Workout>()), 1)
+    }
+
+    func testProgramImportCreatesNewTemplatesAtEnd() throws {
+        let p = try plan(program(bench, template: "День D — руки"))
+        XCTAssertEqual(p.newTemplates, ["День D — руки"])
+        ProgramImport.apply(p, in: ctx)
+        let t = try XCTUnwrap(try templates().last)
+        XCTAssertEqual(t.name, "День D — руки")
+        XCTAssertEqual(t.position, 3)
+        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<Exercise>()), Seed.library.count, "упражнение не задублировалось")
+    }
+
+    func testProgramImportValidation() throws {
+        func has(_ list: [ProgramIssue], _ part: String, file: StaticString = #filePath, line: UInt = #line) {
+            XCTAssertTrue(list.contains { $0.message.contains(part) || $0.place.contains(part) },
+                          "нет ошибки «\(part)» среди: \(list.map { $0.place + ": " + $0.message })", file: file, line: line)
+        }
+        has(issues("not json"), "не JSON")
+        has(issues(#"{"format":"x","version":1,"templates":[]}"#), "trainer-program")
+        has(issues(#"{"format":"trainer-program","version":2,"templates":[]}"#), "версия")
+        has(issues(#"{"format":"trainer-program","version":1}"#), "templates")
+        has(issues(#"{"format":"trainer-program","version":1,"templates":[{"name":"A","exercises":[{"name":"X","sets":"3","reps":{}}]}]}"#), "целое число")
+        has(issues(program(#"{"name":"X","sets":3,"reps":{"light":[10,12],"medium":[8,10]}}"#)), "heavy")
+        has(issues(program(#"{"name":"X","sets":3,"reps":{"light":[12,10],"medium":[8,10],"heavy":[6,8]}}"#)), "«от» больше")
+        has(issues(program(#"{"name":"X","sets":3,"reps":{"light":[10],"medium":[8,10],"heavy":[6,8]}}"#)), "два числа")
+        has(issues(program(#"{"name":"X","sets":3,"reps":{"light":[10,12],"medium":[8,10],"heavy":[6,8],"тяжёлая":[1,2]}}"#)), "Неизвестный период")
+        has(issues(program(#"{"name":"X","sets":0,"reps":{"light":[10,12],"medium":[8,10],"heavy":[6,8]}}"#)), "от 1 до 10")
+        has(issues(program(#"{"name":"X","kind":"cardio","sets":3,"reps":{"light":[10,12],"medium":[8,10],"heavy":[6,8]}}"#)), "kind")
+        has(issues(program(bench + "," + bench)), "повторяется")
+        has(issues(program(#"{"name":"Подтягивания","kind":"weight","sets":3,"reps":{"light":[10,12],"medium":[8,10],"heavy":[6,8]}}"#)), "свой вес")
+        has(issues(#"{"format":"trainer-program","version":1,"templates":[{"name":"A","exercises":[\#(bench)]},{"name":" a ","exercises":[\#(bench)]}]}"#), "уже есть в файле")
+        has(issues(#"{"format":"trainer-program","version":1,"templates":[{"name":"  ","exercises":[]}]}"#), "Пустое название шаблона")
+        // ошибки не меняют данные
+        XCTAssertEqual(try templates().count, 3)
+    }
+
+    func testProgramExampleFileIsValid() throws {
+        // тот же пример, что в docs/program-example.json (сокращённо)
+        let json = """
+        {"format":"trainer-program","version":1,"templates":[
+          {"name":"День A — грудь/спина","exercises":[
+            {"name":"Жим гантелей лёжа","group":"Грудь","kind":"weight","sets":3,"reps":{"light":[10,12],"medium":[8,10],"heavy":[6,8]}},
+            {"name":"Подъём ног в висе","group":"Пресс","kind":"reps","sets":3,"reps":{"light":[12,15],"medium":[10,12],"heavy":[8,10]}}]}]}
+        """
+        _ = try plan(json)
     }
 
     func testNumberParsing() {

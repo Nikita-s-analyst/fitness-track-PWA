@@ -27,7 +27,7 @@ struct TemplateDraft: Identifiable {
         name = t.name
         items = t.sortedItems.compactMap { x in
             guard let ex = x.exercise else { return nil }
-            return DraftItem(exercise: ex, sets: x.sets, repMin: x.repMin, repMax: x.repMax)
+            return DraftItem(exercise: ex, sets: x.sets, ranges: x.ranges)
         }
     }
 }
@@ -36,8 +36,13 @@ struct DraftItem: Identifiable {
     let id = UUID()
     var exercise: Exercise
     var sets: Int = 3
-    var repMin: Int = 8
-    var repMax: Int = 12
+    var ranges: [Period: RepRange] = DraftItem.defaultRanges
+
+    static let defaultRanges: [Period: RepRange] = [
+        .light: RepRange(min: 10, max: 12), .medium: RepRange(min: 8, max: 10), .heavy: RepRange(min: 6, max: 8)
+    ]
+
+    func range(_ p: Period) -> RepRange { ranges[p] ?? DraftItem.defaultRanges[p]! }
 }
 
 enum WorkoutService {
@@ -59,7 +64,7 @@ enum WorkoutService {
             ctx.insert(t)
         }
         for (i, x) in d.items.enumerated() {
-            let te = TemplateExercise(position: i, sets: x.sets, repMin: x.repMin, repMax: x.repMax)
+            let te = TemplateExercise(position: i, sets: x.sets, ranges: x.ranges)
             ctx.insert(te)
             te.exercise = x.exercise
             te.template = t
@@ -80,15 +85,17 @@ enum WorkoutService {
     }
 
     @discardableResult
-    static func start(template: WorkoutTemplate?, in ctx: ModelContext, at date: Date = .now) -> Workout {
+    static func start(template: WorkoutTemplate?, period: Period, in ctx: ModelContext, at date: Date = .now) -> Workout {
         if let active = activeWorkout(in: ctx) { return active }
         let w = Workout(name: template?.name ?? "Свободная тренировка", startedAt: date)
         ctx.insert(w)
         w.template = template
+        w.period = period
         if let template {
             for (i, x) in template.sortedItems.enumerated() {
                 guard let ex = x.exercise else { continue }
-                let item = WorkoutExercise(position: i, repMin: x.repMin, repMax: x.repMax)
+                let r = x.range(for: period)
+                let item = WorkoutExercise(position: i, repMin: r.min, repMax: r.max)
                 ctx.insert(item)
                 item.exercise = ex
                 item.workout = w
@@ -103,12 +110,13 @@ enum WorkoutService {
         return w
     }
 
-    /// Последние выполненные подходы упражнения в другой завершённой тренировке
-    static func previousSets(for exercise: Exercise?, excluding workout: Workout?) -> (date: Date, sets: [WorkoutSet])? {
-        guard let exercise else { return nil }
+    /// Последние выполненные подходы упражнения на том же периоде — из любого шаблона, в т.ч. удалённого.
+    /// Нет истории на этом периоде → nil (ничего не подставляем).
+    static func previousSets(for exercise: Exercise?, period: Period?, excluding workout: Workout?) -> (date: Date, sets: [WorkoutSet])? {
+        guard let exercise, let period else { return nil }
         var best: (date: Date, sets: [WorkoutSet])?
         for item in exercise.workoutItems {
-            guard let w = item.workout, w.finishedAt != nil else { continue }
+            guard let w = item.workout, w.finishedAt != nil, w.period == period else { continue }
             if let workout, w.persistentModelID == workout.persistentModelID { continue }
             if let workout, w.startedAt > workout.startedAt { continue }
             let done = item.sortedSets.filter { $0.isCompleted }
@@ -219,10 +227,10 @@ enum WorkoutService {
         return WorkoutSummary(duration: duration, setCount: sets.count, tonnage: tonnage, records: records)
     }
 
-    /// Лучший подход упражнения в каждой завершённой тренировке шаблона
-    static func series(template: WorkoutTemplate, exercise: Exercise, metric m: Metric) -> [ChartPoint] {
-        template.finishedWorkouts.compactMap { w in
-            guard let item = w.items.first(where: { $0.exercise?.persistentModelID == exercise.persistentModelID }) else { return nil }
+    /// Лучший подход упражнения в каждой завершённой тренировке этого периода (по всей истории, без привязки к шаблону)
+    static func series(exercise: Exercise, period: Period, metric m: Metric) -> [ChartPoint] {
+        exercise.workoutItems.compactMap { item -> ChartPoint? in
+            guard let w = item.workout, w.finishedAt != nil, w.period == period else { return nil }
             let done = item.sortedSets.filter { $0.isCompleted }
             guard !done.isEmpty else { return nil }
             let v: Double
@@ -235,5 +243,6 @@ enum WorkoutService {
             }
             return ChartPoint(date: w.startedAt, value: v, sets: done)
         }
+        .sorted { $0.date < $1.date }
     }
 }

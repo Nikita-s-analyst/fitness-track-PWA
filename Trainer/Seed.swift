@@ -50,6 +50,13 @@ enum Seed {
         "Сведение рук в кроссовере": 10, "Молотки с канатом в кроссовере": 15
     ]
 
+    /// Тестовые диапазоны по периодам из «среднего» диапазона: лёгкая — больше повторов, тяжёлая — меньше
+    static func testRanges(_ lo: Int, _ hi: Int) -> [Period: RepRange] {
+        [.light: RepRange(min: lo + 2, max: hi + 2),
+         .medium: RepRange(min: lo, max: hi),
+         .heavy: RepRange(min: max(3, lo - 2), max: max(lo, hi - 2))]
+    }
+
     /// Справочник и программа A/B/C — только при первом запуске
     static func seedIfNeeded(_ ctx: ModelContext) {
         let count = (try? ctx.fetchCount(FetchDescriptor<Exercise>())) ?? 0
@@ -64,7 +71,7 @@ enum Seed {
             let t = WorkoutTemplate(name: name, position: pi)
             ctx.insert(t)
             for (i, (ex, sets, lo, hi)) in list.enumerated() {
-                let te = TemplateExercise(position: i, sets: sets, repMin: lo, repMax: hi)
+                let te = TemplateExercise(position: i, sets: sets, ranges: testRanges(lo, hi))
                 ctx.insert(te)
                 te.exercise = byName[ex]
                 te.template = t
@@ -86,45 +93,53 @@ enum Seed {
         return list.count
     }
 
-    /// Демо-история: ~8 недель, A/B/C по кругу (пн/ср/пт), двойная прогрессия с небольшим шумом
+    /// Демо-история: ~9 недель, недели идут по кругу лёгкая → средняя → тяжёлая,
+    /// A/B/C по пн/ср/пт, двойная прогрессия отдельно на каждом периоде
     static func addDemo(_ ctx: ModelContext) {
         let templates = ((try? ctx.fetch(FetchDescriptor<WorkoutTemplate>())) ?? []).sorted { $0.position < $1.position }
         guard !templates.isEmpty else { return }
         var rng = SeededRandom(seed: 7)
-        var state: [PersistentIdentifier: (w: Double, r: Int)] = [:]
+        var state: [String: (w: Double, r: Int)] = [:]
         let cal = Calendar(identifier: .gregorian)
-        let start = cal.startOfDay(for: Date().addingTimeInterval(-56 * 86400))
+        let days = 63
+        let start = cal.startOfDay(for: Date().addingTimeInterval(-Double(days) * 86400))
         var k = 0
-        for d in 0..<56 {
+        for d in 0..<days {
             let day = start.addingTimeInterval(Double(d) * 86400)
             let wd = cal.component(.weekday, from: day)   // 2 = пн, 4 = ср, 6 = пт
             guard wd == 2 || wd == 4 || wd == 6 else { continue }
+            let period = Period.allCases[(d / 7) % 3]
             let t = templates[k % templates.count]; k += 1
             let startedAt = day.addingTimeInterval(18.5 * 3600 + Double(rng.int(0...30)) * 60)
             let w = Workout(name: t.name, startedAt: startedAt)
             ctx.insert(w)
             w.template = t
+            w.period = period
             w.isDemo = true
             w.finishedAt = startedAt.addingTimeInterval(Double(60 + rng.int(0...25)) * 60)
             for (i, x) in t.sortedItems.enumerated() {
                 guard let ex = x.exercise else { continue }
-                let item = WorkoutExercise(position: i, repMin: x.repMin, repMax: x.repMax)
+                let range = x.range(for: period)
+                let item = WorkoutExercise(position: i, repMin: range.min, repMax: range.max)
                 ctx.insert(item)
                 item.exercise = ex
                 item.workout = w
-                var st = state[ex.persistentModelID] ?? (demoStart[ex.name] ?? 10, x.repMin)
+                let key = ex.name + "|" + period.rawValue
+                let base = demoStart[ex.name] ?? 10
+                let factor: Double = period == .light ? 0.8 : (period == .medium ? 0.9 : 1.0)
+                var st = state[key] ?? ((base * factor / 2.5).rounded() * 2.5, range.min)
                 let step: Double = st.w >= 40 ? 5 : (st.w >= 15 ? 2.5 : 1)
                 var allTop = true
                 for s in 0..<x.sets {
-                    let reps = max(x.repMin - 1, min(x.repMax, st.r - s + (rng.double() < 0.3 ? 1 : 0)))
-                    if reps < x.repMax { allTop = false }
+                    let reps = max(range.min - 1, min(range.max, st.r - s + (rng.double() < 0.3 ? 1 : 0)))
+                    if reps < range.max { allTop = false }
                     let set = WorkoutSet(index: s, weight: ex.kind == .reps ? nil : st.w, reps: reps, done: true)
                     ctx.insert(set)
                     set.item = item
                 }
-                if allTop && ex.kind != .reps { st = (st.w + step, x.repMin) }
-                else { st.r = min(x.repMax + x.sets, st.r + 1 + (rng.double() < 0.4 ? 1 : 0)) }
-                state[ex.persistentModelID] = st
+                if allTop && ex.kind != .reps { st = (st.w + step, range.min) }
+                else { st.r = min(range.max + x.sets, st.r + 1 + (rng.double() < 0.4 ? 1 : 0)) }
+                state[key] = st
             }
         }
         WorkoutService.save(ctx)

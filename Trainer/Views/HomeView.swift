@@ -5,21 +5,25 @@ struct HomeView: View {
     @Environment(\.modelContext) private var ctx
     @Query(sort: \WorkoutTemplate.position) private var templates: [WorkoutTemplate]
     @Query(filter: #Predicate<Workout> { $0.finishedAt == nil }) private var active: [Workout]
+    @AppStorage("period") private var period: Period = .light
     var openWorkout: () -> Void
+    @State private var path = NavigationPath()
     @State private var editing: TemplateDraft?
     @State private var toast: String?
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 14) {
+                    PeriodPicker(period: $period)
                     if let w = active.first {
                         Button(action: openWorkout) { ActiveBanner(workout: w) }
                             .buttonStyle(PressStyle())
                             .transition(.scale(scale: 0.9).combined(with: .opacity))
                     }
                     ForEach(templates) { t in
-                        TemplateCard(template: t, canStart: active.isEmpty,
+                        TemplateCard(template: t, period: period, canStart: active.isEmpty,
+                                     open: { path.append(t) },
                                      start: { start(t) },
                                      edit: { editing = TemplateDraft(t) })
                     }
@@ -42,18 +46,35 @@ struct HomeView: View {
             }
             .background { AppBackground() }
             .navigationTitle("Тренировки")
+            .navigationDestination(for: WorkoutTemplate.self) { t in
+                TemplateDetailView(template: t, openWorkout: openWorkout)
+            }
+            .navigationDestination(for: Exercise.self) { e in
+                ExerciseHistoryView(exercise: e)
+            }
             .sheet(item: $editing) { d in TemplateEditorView(draft: d) }
             .overlay(alignment: .top) { ToastView(text: $toast) }
-            .onAppear {
-                if LaunchArgs.screen == "editor", editing == nil, let t = templates.first { editing = TemplateDraft(t) }
-            }
+            .onAppear(perform: applyLaunchScreen)
         }
     }
 
     private func start(_ t: WorkoutTemplate?) {
         guard active.isEmpty else { toast = "Сначала заверши текущую тренировку"; return }
-        WorkoutService.start(template: t, in: ctx)
+        WorkoutService.start(template: t, period: period, in: ctx)
         openWorkout()
+    }
+
+    private func applyLaunchScreen() {
+        guard path.isEmpty, let first = templates.first else { return }
+        switch LaunchArgs.screen {
+        case "editor": if editing == nil { editing = TemplateDraft(first) }
+        case "detail": period = .heavy; path.append(first)
+        case "history":
+            period = .heavy
+            path.append(first)
+            if let ex = first.sortedItems.first?.exercise { path.append(ex) }
+        default: break
+        }
     }
 }
 
@@ -65,24 +86,23 @@ struct ActiveBanner: View {
                 HStack(spacing: 6) {
                     Circle().fill(Color.good).frame(width: 7, height: 7)
                     Text("ИДЁТ ТРЕНИРОВКА").font(.caption.weight(.semibold)).foregroundStyle(Color.accentBlue)
+                    PeriodChip(period: workout.period)
                 }
                 Text(workout.name).font(.headline).lineLimit(1)
             }
             Spacer()
             ElapsedText(start: workout.startedAt).font(.title2.weight(.bold))
         }
-        .card()
-        .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(LinearGradient(colors: [Color.accentBlue.opacity(0.25), .purple.opacity(0.12)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .allowsHitTesting(false)
-        )
+        .padding(16)
+        .glass(RoundedRectangle(cornerRadius: 24, style: .continuous), tint: Color.accentBlue)
     }
 }
 
 struct TemplateCard: View {
     let template: WorkoutTemplate
+    let period: Period
     let canStart: Bool
+    let open: () -> Void
     let start: () -> Void
     let edit: () -> Void
 
@@ -96,22 +116,42 @@ struct TemplateCard: View {
                 }
                 Spacer()
                 Menu {
+                    Button("Открыть", systemImage: "list.bullet", action: open)
                     Button("Изменить", systemImage: "pencil", action: edit)
-                    Button("Начать", systemImage: "play.fill", action: start).disabled(!canStart)
                 } label: {
                     Image(systemName: "ellipsis").font(.headline).frame(width: 36, height: 36)
                         .background(.white.opacity(0.08), in: Circle())
                 }
             }
-            Text(items.compactMap { $0.exercise?.name }.joined(separator: " · "))
-                .font(.footnote).foregroundStyle(.secondary).lineLimit(3)
-            Button(action: start) {
-                Label("Начать", systemImage: "play.fill").frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 5) {
+                ForEach(items.prefix(4)) { x in
+                    HStack {
+                        Text(x.exercise?.name ?? "?").lineLimit(1)
+                        Spacer()
+                        Text("\(x.sets) × \(x.range(for: period).text)").monospacedDigit().foregroundStyle(period.color)
+                    }
+                    .font(.footnote)
+                }
+                if items.count > 4 {
+                    Text("и ещё \(items.count - 4)…").font(.footnote).foregroundStyle(.secondary)
+                }
             }
-            .primaryButton()
-            .disabled(!canStart)
+            HStack(spacing: 10) {
+                Button(action: start) {
+                    Label("Начать", systemImage: "play.fill").frame(maxWidth: .infinity)
+                }
+                .primaryButton()
+                .disabled(!canStart)
+                Button(action: open) {
+                    Image(systemName: "chevron.right").frame(width: 24)
+                }
+                .secondaryButton()
+                .accessibilityLabel("Открыть")
+            }
         }
         .card()
+        .contentShape(Rectangle())
+        .onTapGesture(perform: open)
     }
 
     private func subtitle(_ n: Int) -> String {

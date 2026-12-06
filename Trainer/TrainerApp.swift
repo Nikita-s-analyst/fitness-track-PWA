@@ -4,7 +4,7 @@ import SwiftData
 /// Параметры запуска для автоматических скриншотов в CI:
 ///   -uitest        — данные только в памяти
 ///   -demo          — загрузить демо-историю
-///   -screen X      — home | workout | stats | chart | editor | settings | summary
+///   -screen X      — home | detail | history | workout | editor | settings | summary | program
 enum LaunchArgs {
     static let args = ProcessInfo.processInfo.arguments
     static var isUITest: Bool { args.contains("-uitest") }
@@ -56,12 +56,9 @@ struct RootView: View {
             HomeView(openWorkout: { showWorkout = true })
                 .tabItem { Label("Тренировки", systemImage: "dumbbell.fill") }
                 .tag(0)
-            StatsView()
-                .tabItem { Label("Прогресс", systemImage: "chart.xyaxis.line") }
-                .tag(1)
             SettingsView()
                 .tabItem { Label("Ещё", systemImage: "gearshape.fill") }
-                .tag(2)
+                .tag(1)
         }
         .activeWorkoutAccessory(active.first, open: { showWorkout = true })
         .fullScreenCover(isPresented: $showWorkout, onDismiss: applyPendingEnd) {
@@ -91,14 +88,13 @@ struct RootView: View {
 
     private func applyLaunchScreen() {
         switch LaunchArgs.screen {
-        case "stats", "chart": tab = 1
-        case "settings": tab = 2
+        case "settings": tab = 1
         case "workout":
             let t = (try? ctx.fetch(FetchDescriptor<WorkoutTemplate>(sortBy: [SortDescriptor(\.position)])))?.first
-            let w = WorkoutService.start(template: t, in: ctx, at: .now.addingTimeInterval(-23 * 60 - 14))
+            let w = WorkoutService.start(template: t, period: .heavy, in: ctx, at: .now.addingTimeInterval(-23 * 60 - 14))
             // пара отмеченных подходов для наглядности
             if let item = w.sortedItems.first {
-                let prev = WorkoutService.previousSets(for: item.exercise, excluding: w)
+                let prev = WorkoutService.previousSets(for: item.exercise, period: w.period, excluding: w)
                 for (i, s) in item.sortedSets.prefix(2).enumerated() {
                     s.weight = prev?.sets[safe: i]?.weight ?? 20
                     s.reps = (prev?.sets[safe: i]?.reps ?? 8) + 1
@@ -109,9 +105,9 @@ struct RootView: View {
             showWorkout = true
         case "summary":
             let t = (try? ctx.fetch(FetchDescriptor<WorkoutTemplate>(sortBy: [SortDescriptor(\.position)])))?.first
-            let w = WorkoutService.start(template: t, in: ctx, at: .now.addingTimeInterval(-72 * 60))
+            let w = WorkoutService.start(template: t, period: .heavy, in: ctx, at: .now.addingTimeInterval(-72 * 60))
             for item in w.sortedItems {
-                let prev = WorkoutService.previousSets(for: item.exercise, excluding: w)
+                let prev = WorkoutService.previousSets(for: item.exercise, period: w.period, excluding: w)
                 for (i, s) in item.sortedSets.enumerated() {
                     s.weight = (prev?.sets[safe: i]?.weight ?? 20) + (i == 0 ? 2.5 : 0)
                     s.reps = prev?.sets[safe: i]?.reps ?? 10

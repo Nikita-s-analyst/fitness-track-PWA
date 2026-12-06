@@ -15,6 +15,11 @@ targets:
     platform: iOS
     sources:
       - Trainer
+    info:
+      path: Trainer/Info.plist
+      properties:
+        # 120 Гц для анимаций на ProMotion (без ключа iOS ограничивает приложение 60 кадрами)
+        CADisableMinimumFrameDurationOnPhone: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nikita.trainer

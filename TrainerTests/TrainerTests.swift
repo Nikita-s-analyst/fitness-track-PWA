@@ -674,6 +674,13 @@ final class TrainerTests: XCTestCase {
         XCTAssertNil(WorkoutService.previousSets(for: bench, period: .medium, excluding: nil), "удалённая тренировка больше не учитывается")
     }
 
+    func testInfoPlistHas120HzAndGeneratedKeys() {
+        let app = Bundle(for: WorkoutTemplate.self)
+        XCTAssertEqual(app.object(forInfoDictionaryKey: "CADisableMinimumFrameDurationOnPhone") as? Bool, true, "120 Гц включены")
+        XCTAssertEqual(app.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, "Трекер", "сгенерированные ключи не потерялись")
+        XCTAssertEqual(app.object(forInfoDictionaryKey: "UIFileSharingEnabled") as? Bool, true)
+    }
+
     func testNumberParsing() {
         XCTAssertEqual(SetRow.parse("27,5"), 27.5)
         XCTAssertEqual(SetRow.parse("30"), 30)

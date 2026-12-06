@@ -165,15 +165,15 @@ struct ExercisePickerView: View {
                         Section(g) { ForEach(groups[g] ?? []) { row($0, used) } }
                     }
                 } else {
-                    if canCreate {
-                        Section("Нет такого? Создай") {
-                            Button { create(.weight) } label: { Label("«\(trimmed)» — с весом", systemImage: "scalemass") }
-                            Button { create(.reps) } label: { Label("«\(trimmed)» — свой вес", systemImage: "figure.core.training") }
-                        }
-                    }
                     let found = ExerciseSearch.rank(trimmed, in: all, used: used)
                     Section(found.isEmpty ? "Ничего не нашлось" : "Найдено: \(found.count)") {
                         ForEach(found) { row($0, used) }
+                    }
+                    if canCreate {
+                        Section("Нет нужного? Создай своё") {
+                            Button { create(.weight) } label: { Label("«\(trimmed)» — с весом", systemImage: "scalemass") }
+                            Button { create(.reps) } label: { Label("«\(trimmed)» — свой вес", systemImage: "figure.core.training") }
+                        }
                     }
                 }
             }

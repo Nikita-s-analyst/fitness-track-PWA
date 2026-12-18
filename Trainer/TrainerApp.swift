@@ -84,6 +84,11 @@ struct RootView: View {
         .onAppear(perform: applyLaunchScreen)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active && !LaunchArgs.isUITest { Persistence.autoBackupIfNeeded(ctx) }
+            if phase == .active { LiveActivityManager.shared.sync(active.first) }
+        }
+        // плашка Live Activity: обновляется при каждом отмеченном подходе, смене упражнений и периода
+        .onChange(of: LiveActivityManager.signature(active.first), initial: true) { _, _ in
+            LiveActivityManager.shared.sync(active.first)
         }
     }
 

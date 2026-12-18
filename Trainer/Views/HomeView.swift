@@ -76,6 +76,9 @@ struct HomeView: View {
             .navigationDestination(for: Exercise.self) { e in
                 ExerciseHistoryView(exercise: e)
             }
+            .navigationDestination(for: TonnageRoute.self) { r in
+                TonnageView(template: r.template)
+            }
             .sheet(item: $editing) { d in TemplateEditorView(draft: d) }
             .fileExporter(isPresented: $showExporter, document: exportDoc, contentType: .json,
                           defaultFilename: "fitness-backup-\(Date.now.formatted(.iso8601.year().month().day()))") { result in
@@ -108,6 +111,7 @@ struct HomeView: View {
         case "editor": if editing == nil { editing = TemplateDraft(first) }
         case "search": searchDemo = true
         case "detail": period = .heavy; path.append(first)
+        case "tonnage": path.append(first); path.append(TonnageRoute(template: first))
         case "history":
             period = .heavy
             path.append(first)
@@ -196,6 +200,7 @@ struct TemplateCard: View {
                         Text(x.exercise?.name ?? "?").lineLimit(1)
                         Spacer()
                         Text("\(x.sets) × \(x.range(for: period).text)").monospacedDigit().foregroundStyle(period.color)
+                            .contentTransition(.numericText())
                     }
                     .font(.footnote)
                 }

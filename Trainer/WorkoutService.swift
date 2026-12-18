@@ -264,6 +264,22 @@ enum WorkoutService {
     }
 
     /// Удаление по id: записи берутся заново, уже удалённые пропускаются
+    /// Тоннаж тренировки, кг: вес × повторы по выполненным подходам (подходы без веса не считаются)
+    static func tonnage(_ w: Workout) -> Double {
+        w.completedSets.reduce(0) { $0 + max(0, $1.weight ?? 0) * Double($1.reps ?? 0) }
+    }
+
+    /// Тоннаж по завершённым тренировкам шаблона на одном периоде, в тоннах, по возрастанию даты.
+    /// Тренировки с нулевым тоннажем (только упражнения без веса) пропускаются
+    static func tonnageSeries(template: WorkoutTemplate, period: Period) -> [ChartPoint] {
+        template.finishedWorkouts
+            .filter { !$0.isDeleted && $0.period == period }
+            .compactMap { w in
+                let t = tonnage(w)
+                return t > 0 ? ChartPoint(date: w.startedAt, value: t / 1000, sets: []) : nil
+            }
+    }
+
     static func deleteWorkouts(_ ids: [PersistentIdentifier], in ctx: ModelContext) {
         for id in ids {
             var d = FetchDescriptor<Workout>(predicate: #Predicate { $0.persistentModelID == id })

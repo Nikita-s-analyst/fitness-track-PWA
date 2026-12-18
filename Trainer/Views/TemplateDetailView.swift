@@ -54,6 +54,7 @@ struct TemplateDetailView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(Fmt.longDay(w.startedAt)).font(.subheadline.weight(.semibold))
                                     Text("\(w.completedSets.count) \(Fmt.plural(w.completedSets.count, "подход", "подхода", "подходов"))" +
+                                         (WorkoutService.tonnage(w) > 0 ? " · " + Fmt.num(WorkoutService.tonnage(w) / 1000) + " т" : "") +
                                          (w.finishedAt.map { " · " + Fmt.duration($0.timeIntervalSince(w.startedAt)) } ?? ""))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
@@ -65,6 +66,8 @@ struct TemplateDetailView: View {
                     }
                     .card(padding: 14)
                 }
+
+                TonnageCard(template: template)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)

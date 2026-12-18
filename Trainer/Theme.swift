@@ -1,10 +1,12 @@
 import SwiftUI
+import UIKit
 
 extension Color {
-    static let accentBlue = Color(red: 0.42, green: 0.60, blue: 1.0)
+    /// Акцент ч/б темы: почти белый. Имя осталось историческим — менять по всему коду ради имени нет смысла
+    static let accentBlue = Color(red: 0.95, green: 0.95, blue: 0.96)
     static let good = Color(red: 0.20, green: 0.83, blue: 0.60)
     static let bad = Color(red: 1.0, green: 0.42, blue: 0.42)
-    static let bgBase = Color(red: 0.03, green: 0.035, blue: 0.06)
+    static let bgBase = Color(red: 0.043, green: 0.043, blue: 0.047)
 }
 
 extension Period {
@@ -17,37 +19,45 @@ extension Period {
     }
 }
 
-/// Переключатель периода — стеклянная капсула со «скользящей» подсветкой
+/// Переключатель периода — системный сегментный (плавность даёт сама iOS, как в «Ритме»).
+/// Цвет периода — точкой перед названием: сегмент рисуется картинкой с оригинальными цветами.
 struct PeriodPicker: View {
     @Binding var period: Period
-    @Namespace private var ns
 
     var body: some View {
-        HStack(spacing: 4) {
+        Picker("Период", selection: $period.animation(.snappy)) {
             ForEach(Period.allCases) { p in
-                Button {
-                    withAnimation(.spring(duration: 0.4, bounce: 0.3)) { period = p }
-                } label: {
-                    Text(p.title)
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .foregroundStyle(period == p ? Color.primary : Color.secondary)
-                        .background {
-                            if period == p {
-                                Capsule().fill(p.color.opacity(0.32))
-                                    .overlay(Capsule().strokeBorder(p.color.opacity(0.5), lineWidth: 1))
-                                    .matchedGeometryEffect(id: "selected", in: ns)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
+                Image(uiImage: PeriodSegmentImage.make(p, selected: p == period))
+                    .accessibilityLabel(p.title)
+                    .tag(p)
             }
         }
-        .padding(4)
-        .glass(Capsule())
+        .pickerStyle(.segmented)
+        .controlSize(.large)
         .sensoryFeedback(.selection, trigger: period)
+        .accessibilityIdentifier("periodPicker")
+    }
+}
+
+/// Картинка сегмента «● Лёгкая»; кэшируется, чтобы не рисовать на каждый кадр
+@MainActor
+enum PeriodSegmentImage {
+    private static var cache: [String: UIImage] = [:]
+
+    static func make(_ p: Period, selected: Bool) -> UIImage {
+        let key = p.rawValue + (selected ? "1" : "0")
+        if let img = cache[key] { return img }
+        let view = HStack(spacing: 6) {
+            Circle().fill(p.color).frame(width: 7, height: 7).opacity(selected ? 1 : 0.6)
+            Text(p.title).font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(selected ? Color.white : Color(white: 0.64))
+        }
+        .padding(.horizontal, 2)
+        let r = ImageRenderer(content: view)
+        r.scale = UIScreen.main.scale
+        let img = (r.uiImage ?? UIImage()).withRenderingMode(.alwaysOriginal)
+        cache[key] = img
+        return img
     }
 }
 
@@ -65,17 +75,17 @@ struct PeriodChip: View {
     }
 }
 
-/// Тёмный фон с цветными пятнами — чтобы стеклу было что преломлять
+/// Тёмный нейтральный фон с мягкими светлыми пятнами — чтобы стеклу было что преломлять
 struct AppBackground: View {
     var body: some View {
         ZStack {
             Color.bgBase
-            Circle().fill(Color(red: 0.25, green: 0.36, blue: 1)).frame(width: 380).blur(radius: 100)
-                .offset(x: -140, y: -320).opacity(0.55)
-            Circle().fill(Color(red: 0, green: 0.72, blue: 0.63)).frame(width: 300).blur(radius: 100)
-                .offset(x: 170, y: 60).opacity(0.32)
-            Circle().fill(Color(red: 0.54, green: 0.24, blue: 1)).frame(width: 320).blur(radius: 110)
-                .offset(x: -120, y: 400).opacity(0.32)
+            Circle().fill(Color.white).frame(width: 420).blur(radius: 110)
+                .offset(x: -150, y: -330).opacity(0.09)
+            Circle().fill(Color.white).frame(width: 300).blur(radius: 110)
+                .offset(x: 170, y: 80).opacity(0.05)
+            Circle().fill(Color.white).frame(width: 320).blur(radius: 110)
+                .offset(x: -120, y: 420).opacity(0.045)
         }
         .ignoresSafeArea()
     }
@@ -120,12 +130,17 @@ struct PrimaryButtonStyleModifier: ViewModifier {
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             content.buttonStyle(.glassProminent).controlSize(.large)
+                .tint(Color.accentBlue).foregroundStyle(Color.bgBase)
         } else {
-            content.buttonStyle(.borderedProminent).controlSize(.large)
+            legacy(content)
         }
         #else
-        content.buttonStyle(.borderedProminent).controlSize(.large)
+        legacy(content)
         #endif
+    }
+    private func legacy(_ content: Content) -> some View {
+        content.buttonStyle(.borderedProminent).controlSize(.large)
+            .tint(Color.accentBlue).foregroundStyle(Color.bgBase)
     }
 }
 

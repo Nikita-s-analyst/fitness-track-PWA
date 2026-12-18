@@ -170,6 +170,57 @@ final class TrainerTests: XCTestCase {
         XCTAssertNil(WorkoutService.activeWorkout(in: ctx))
     }
 
+    func testTonnageSeriesByPeriod() throws {
+        let t = try templates()[0]
+        done(t, .heavy, daysAgo: 7, weight: 20, reps: 10, onlyFirst: true)
+        done(t, .heavy, daysAgo: 2, weight: 30, reps: 10, onlyFirst: true)
+        done(t, .light, daysAgo: 4, weight: 10, reps: 10, onlyFirst: true)
+        let heavy = WorkoutService.tonnageSeries(template: t, period: .heavy)
+        XCTAssertEqual(heavy.count, 2)
+        XCTAssertLessThan(heavy[0].date, heavy[1].date, "по возрастанию даты")
+        XCTAssertEqual(heavy[1].value, WorkoutService.tonnage(t.finishedWorkouts.last { $0.period == .heavy }!) / 1000, accuracy: 0.0001)
+        XCTAssertEqual(WorkoutService.tonnageSeries(template: t, period: .light).count, 1)
+        XCTAssertTrue(WorkoutService.tonnageSeries(template: t, period: .medium).isEmpty)
+    }
+
+    func testTonnageIgnoresIncompleteAndBodyweight() throws {
+        let w = WorkoutService.start(template: try templates()[0], period: .medium, in: ctx)
+        let sets = w.sortedItems[0].sortedSets
+        sets[0].weight = 20; sets[0].reps = 10; sets[0].done = true
+        sets[1].weight = 20; sets[1].reps = 10; sets[1].done = false
+        sets[2].weight = 0; sets[2].reps = 15; sets[2].done = true
+        XCTAssertEqual(WorkoutService.tonnage(w), 200, accuracy: 0.01)
+    }
+
+    @MainActor
+    func testLiveActivityStatePointsAtFirstUnfinishedSet() throws {
+        let t = try templates()[0]
+        done(t, .heavy, daysAgo: 3, weight: 24, reps: 7)
+        let w = WorkoutService.start(template: t, period: .heavy, in: ctx)
+        let first = w.sortedItems[0]
+        for s in first.sortedSets.prefix(2) { s.weight = 26; s.reps = 8; s.done = true }
+        let st = LiveActivityManager.state(for: w)
+        XCTAssertEqual(st.period, "heavy")
+        XCTAssertEqual(st.exercise, first.exercise?.name)
+        XCTAssertEqual(st.setNumber, 3)
+        XCTAssertEqual(st.setCount, first.sets.count)
+        XCTAssertEqual(st.target, "\(first.repMin)–\(first.repMax)")
+        XCTAssertEqual(st.previous, "24 × 7")
+        XCTAssertEqual(st.done, 2)
+        XCTAssertEqual(st.total, w.items.reduce(0) { $0 + $1.sets.count })
+        let sig1 = LiveActivityManager.signature(w)
+        first.sortedSets[2].weight = 26; first.sortedSets[2].reps = 6; first.sortedSets[2].done = true
+        XCTAssertNotEqual(sig1, LiveActivityManager.signature(w), "отметка подхода меняет отпечаток")
+        XCTAssertEqual(LiveActivityManager.state(for: w).exercise, w.sortedItems[1].exercise?.name, "переходит к следующему упражнению")
+        XCTAssertEqual(LiveActivityManager.signature(nil), "")
+    }
+
+    func testInfoPlistSupportsLiveActivities() {
+        XCTAssertEqual(Bundle(for: WorkoutTemplate.self).object(forInfoDictionaryKey: "NSSupportsLiveActivities") as? Bool, true)
+        let plugins = Bundle(for: WorkoutTemplate.self).builtInPlugInsURL.flatMap { try? FileManager.default.contentsOfDirectory(atPath: $0.path) } ?? []
+        XCTAssertTrue(plugins.contains("TrainerWidget.appex"), "расширение вложено в приложение: \(plugins)")
+    }
+
     func testSummaryRecordsAndTonnage() throws {
         let t = try templates()[0]
         done(t, .medium, daysAgo: 1, weight: 20, reps: 10)

@@ -75,6 +75,7 @@ struct SettingsView: View {
                         LabeledContent("Подпись", value: "срок неизвестен")
                     }
                     LabeledContent("Версия", value: version)
+                    LabeledContent("Live Activity", value: LiveActivityManager.shared.statusText)
                 } footer: {
                     Text("Накануне истечения подписи в 19:00 придёт напоминание переподписать приложение через Sideloadly.")
                 }

@@ -38,4 +38,5 @@ shoot 13-replace -screen replace
 shoot 14-change -screen change
 shoot 15-history -screen history
 shoot 16-edit -screen edit
+shoot 17-tonnage -screen tonnage
 ls -la shots

@@ -23,6 +23,8 @@ targets:
         # папка приложения видна в «Файлах»: На iPhone → Трекер (бэкапы)
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
+        # плашка тренировки на экране блокировки и в Dynamic Island
+        NSSupportsLiveActivities: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nikita.trainer
@@ -38,10 +40,30 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_PREVIEWS: NO
         DEVELOPMENT_TEAM: ""
+    dependencies:
+      - target: TrainerWidget
     scheme:
       testTargets:
         - TrainerTests
         - TrainerUITests
+  TrainerWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TrainerWidget
+        excludes:
+          - Info.plist
+      - path: Trainer/LiveActivity/TrainerActivityShared.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nikita.trainer.widget
+        PRODUCT_NAME: TrainerWidget
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: TrainerWidget/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: "Трекер"
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        DEVELOPMENT_TEAM: ""
   TrainerTests:
     type: bundle.unit-test
     platform: iOS

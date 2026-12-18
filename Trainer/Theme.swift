@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 extension Color {
     /// Акцент ч/б темы: почти белый. Имя осталось историческим — менять по всему коду ради имени нет смысла
@@ -19,45 +18,21 @@ extension Period {
     }
 }
 
-/// Переключатель периода — системный сегментный (плавность даёт сама iOS, как в «Ритме»).
-/// Цвет периода — точкой перед названием: сегмент рисуется картинкой с оригинальными цветами.
+/// Переключатель периода — системный сегментный с текстом, как в «Ритме»: плавность даёт сама iOS.
+/// Сегменты — неизменный текст: подмена содержимого посреди анимации ломала стеклянную «каплю» iOS 26
 struct PeriodPicker: View {
     @Binding var period: Period
 
     var body: some View {
         Picker("Период", selection: $period.animation(.snappy)) {
             ForEach(Period.allCases) { p in
-                Image(uiImage: PeriodSegmentImage.make(p, selected: p == period))
-                    .accessibilityLabel(p.title)
-                    .tag(p)
+                Text(p.title).tag(p)
             }
         }
         .pickerStyle(.segmented)
         .controlSize(.large)
         .sensoryFeedback(.selection, trigger: period)
         .accessibilityIdentifier("periodPicker")
-    }
-}
-
-/// Картинка сегмента «● Лёгкая»; кэшируется, чтобы не рисовать на каждый кадр
-@MainActor
-enum PeriodSegmentImage {
-    private static var cache: [String: UIImage] = [:]
-
-    static func make(_ p: Period, selected: Bool) -> UIImage {
-        let key = p.rawValue + (selected ? "1" : "0")
-        if let img = cache[key] { return img }
-        let view = HStack(spacing: 6) {
-            Circle().fill(p.color).frame(width: 7, height: 7).opacity(selected ? 1 : 0.6)
-            Text(p.title).font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(selected ? Color.white : Color(white: 0.64))
-        }
-        .padding(.horizontal, 2)
-        let r = ImageRenderer(content: view)
-        r.scale = UIScreen.main.scale
-        let img = (r.uiImage ?? UIImage()).withRenderingMode(.alwaysOriginal)
-        cache[key] = img
-        return img
     }
 }
 

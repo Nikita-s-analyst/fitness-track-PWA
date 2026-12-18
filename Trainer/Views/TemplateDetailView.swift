@@ -53,9 +53,7 @@ struct TemplateDetailView: View {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(Fmt.longDay(w.startedAt)).font(.subheadline.weight(.semibold))
-                                    Text("\(w.completedSets.count) \(Fmt.plural(w.completedSets.count, "подход", "подхода", "подходов"))" +
-                                         (WorkoutService.tonnage(w) > 0 ? " · " + Fmt.num(WorkoutService.tonnage(w) / 1000) + " т" : "") +
-                                         (w.finishedAt.map { " · " + Fmt.duration($0.timeIntervalSince(w.startedAt)) } ?? ""))
+                                    Text(Self.recentLine(w))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
@@ -82,6 +80,16 @@ struct TemplateDetailView: View {
         }
         .sheet(item: $editing) { d in TemplateEditorView(draft: d) }
         .overlay(alignment: .top) { ToastView(text: $toast) }
+    }
+
+    /// «18 подходов · 6,2 т · 1:08:40»
+    static func recentLine(_ w: Workout) -> String {
+        let n = w.completedSets.count
+        var parts = ["\(n) \(Fmt.plural(n, "подход", "подхода", "подходов"))"]
+        let t = WorkoutService.tonnage(w)
+        if t > 0 { parts.append(Fmt.num(t / 1000) + " т") }
+        if let f = w.finishedAt { parts.append(Fmt.duration(f.timeIntervalSince(w.startedAt))) }
+        return parts.joined(separator: " · ")
     }
 
     private func start() {
